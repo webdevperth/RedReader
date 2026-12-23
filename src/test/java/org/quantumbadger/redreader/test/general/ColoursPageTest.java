@@ -195,8 +195,9 @@ public class ColoursPageTest {
 
 		final SettingsActivity activity = openSettings(SettingsActivity.PANEL_COLOURS);
 
+		// There are no headings
 		assertEquals(
-				Arrays.asList("Posts/Post title colour", "Comments/Comment text colour"),
+				Arrays.asList("Post title colour", "Comment text colour"),
 				getSettings(activity));
 
 		assertEquals("Colours: Night", String.valueOf(activity.getTitle()));

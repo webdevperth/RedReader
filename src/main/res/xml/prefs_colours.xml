@@ -19,18 +19,10 @@
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
-	<PreferenceCategory android:title="@string/pref_appearance_posts_header">
+	<Preference android:title="@string/pref_appearance_post_title_colour_title"
+				android:key="@string/pref_appearance_post_title_colour_key"/>
 
-		<Preference android:title="@string/pref_appearance_post_title_colour_title"
-					android:key="@string/pref_appearance_post_title_colour_key"/>
-
-	</PreferenceCategory>
-
-	<PreferenceCategory android:title="@string/pref_appearance_comments_header">
-
-		<Preference android:title="@string/pref_appearance_comment_text_colour_title"
-					android:key="@string/pref_appearance_comment_text_colour_key"/>
-
-	</PreferenceCategory>
+	<Preference android:title="@string/pref_appearance_comment_text_colour_title"
+				android:key="@string/pref_appearance_comment_text_colour_key"/>
 
 </PreferenceScreen>
