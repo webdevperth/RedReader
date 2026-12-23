@@ -746,8 +746,42 @@ public final class PrefsUtility {
 	@Nullable
 	@ColorInt
 	public static Integer appearance_post_title_colour() {
+		return getColour(R.string.pref_appearance_post_title_colour_key);
+	}
 
-		final String value = getString(R.string.pref_appearance_post_title_colour_key, null);
+	/**
+	 * The colour to use for the text of comments, or null to use the theme's
+	 * own colour.
+	 */
+	@Nullable
+	@ColorInt
+	public static Integer appearance_comment_text_colour() {
+		return getColour(R.string.pref_appearance_comment_text_colour_key);
+	}
+
+	public static void set_appearance_comment_text_colour(
+			@Nullable @ColorInt final Integer colour) {
+
+		// Setting a preference to null removes it
+		sharedPrefs.edit()
+				.putString(
+						getPrefKey(R.string.pref_appearance_comment_text_colour_key),
+						colourToString(colour))
+				.apply();
+	}
+
+	@Nullable
+	private static String colourToString(@Nullable @ColorInt final Integer colour) {
+		return colour == null
+				? null
+				: String.format(Locale.US, "#%06X", colour & 0xFFFFFF);
+	}
+
+	@Nullable
+	@ColorInt
+	private static Integer getColour(final int prefKey) {
+
+		final String value = getString(prefKey, null);
 
 		if(value == null) {
 			return null;
@@ -769,9 +803,7 @@ public final class PrefsUtility {
 				.putString(getPrefKey(R.string.pref_appearance_post_title_font_key), font)
 				.putString(
 						getPrefKey(R.string.pref_appearance_post_title_colour_key),
-						colour == null
-								? null
-								: String.format(Locale.US, "#%06X", colour & 0xFFFFFF))
+						colourToString(colour))
 				.apply();
 	}
 

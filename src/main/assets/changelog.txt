@@ -1,4 +1,5 @@
 120/1.28
+Option to change the colour of comment text
 Options to change the font and colour of post titles
 Option to set the navigation bar opacity
 Fixed issue where post titles are cut off

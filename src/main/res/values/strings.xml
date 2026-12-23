@@ -2017,4 +2017,9 @@
 	<string name="colour_picker_hue">Hue</string>
 	<string name="colour_picker_saturation">Saturation</string>
 	<string name="colour_picker_lightness">Lightness</string>
+	<string name="pref_appearance_comment_text_colour_key" translatable="false">pref_appearance_comment_text_colour</string>
+	<!-- Translators: title of a setting, and of the dialog it opens, for changing the colour of the text of comments -->
+	<string name="pref_appearance_comment_text_colour_title">Comment text colour</string>
+	<!-- Translators: sample comment, for previewing the chosen colour -->
+	<string name="comment_text_colour_preview">This is how the text of a comment will look</string>
 </resources>

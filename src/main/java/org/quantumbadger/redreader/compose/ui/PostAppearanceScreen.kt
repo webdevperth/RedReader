@@ -18,28 +18,16 @@
 package org.quantumbadger.redreader.compose.ui
 
 import androidx.annotation.ColorInt
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -47,13 +35,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -88,103 +72,46 @@ fun PostAppearanceScreen(
 	onCancel: () -> Unit,
 	onSave: (fontId: String?, colour: Int?) -> Unit
 ) {
-	val theme = LocalComposeTheme.current.reportFlow
-
 	var fontId by rememberSaveable { mutableStateOf(initialFontId) }
 
 	var colour by rememberSaveable {
 		mutableStateOf(initialColour?.let(HslColour::fromColorInt))
 	}
 
-	Box(
-		modifier = Modifier
-			.fillMaxWidth()
-			.padding(24.dp),
-		contentAlignment = Alignment.Center
+	AppearanceDialogLayout(
+		title = stringResource(R.string.pref_appearance_post_appearance_title),
+		onReset = {
+			fontId = null
+			colour = null
+		},
+		onCancel = onCancel,
+		onOk = { onSave(fontId, colour?.toColorInt()) }
 	) {
-		Surface(
-			modifier = Modifier
-				.widthIn(max = 560.dp)
-				.fillMaxWidth(),
-			shape = RoundedCornerShape(12.dp),
-			color = theme.background
-		) {
-			Column(modifier = Modifier.padding(top = 20.dp, bottom = 8.dp)) {
+		TitlePreview(
+			font = fonts.firstOrNull { it.id == fontId },
+			colour = colour,
+			themeColours = themeColours
+		)
 
-				theme.title.StyledText(
-					text = stringResource(R.string.pref_appearance_post_appearance_title),
-					modifier = Modifier
-						.padding(horizontal = 24.dp)
-						.semantics { heading() }
-				)
+		Spacer(Modifier.height(16.dp))
 
-				Column(
-					modifier = Modifier
-						.weight(1f, fill = false)
-						.verticalScroll(rememberScrollState())
-						.padding(horizontal = 24.dp)
-				) {
-					Spacer(Modifier.height(16.dp))
+		FontDropdown(
+			fonts = fonts,
+			selectedId = fontId,
+			onSelect = { fontId = it }
+		)
 
-					TitlePreview(
-						font = fonts.firstOrNull { it.id == fontId },
-						colour = colour,
-						themeColours = themeColours
-					)
+		Spacer(Modifier.height(16.dp))
 
-					Spacer(Modifier.height(16.dp))
+		LocalComposeTheme.current.reportFlow.item.StyledText(
+			stringResource(R.string.post_appearance_title_colour)
+		)
 
-					FontDropdown(
-						fonts = fonts,
-						selectedId = fontId,
-						onSelect = { fontId = it }
-					)
-
-					Spacer(Modifier.height(16.dp))
-
-					theme.item.StyledText(stringResource(R.string.post_appearance_title_colour))
-
-					val themeColour = HslColour.fromColorInt(themeColours.title.toArgb())
-
-					ColourPicker(
-						colour = colour ?: themeColour,
-						onColourChange = {
-							// The theme's own colour is black or grey, so changing only its hue
-							// would have no visible effect
-							colour = if (colour == null && it.hue != themeColour.hue) {
-								HslColour(it.hue, 1f, 0.5f)
-							} else {
-								it
-							}
-						}
-					)
-				}
-
-				Row(
-					modifier = Modifier
-						.fillMaxWidth()
-						.padding(horizontal = 16.dp, vertical = 4.dp),
-					verticalAlignment = Alignment.CenterVertically
-				) {
-					TextButton(onClick = {
-						fontId = null
-						colour = null
-					}) {
-						Text(stringResource(R.string.post_appearance_reset))
-					}
-
-					Spacer(Modifier.weight(1f))
-
-					TextButton(onClick = onCancel) {
-						Text(stringResource(R.string.dialog_cancel))
-					}
-
-					TextButton(onClick = { onSave(fontId, colour?.toColorInt()) }) {
-						Text(stringResource(android.R.string.ok))
-					}
-				}
-			}
-		}
+		TextColourPicker(
+			colour = colour,
+			themeColour = themeColours.title,
+			onColourChange = { colour = it }
+		)
 	}
 }
 
@@ -197,15 +124,7 @@ private fun TitlePreview(
 	val fontFamily = remember(font) { font?.let { FontFamily(it.typeface) } }
 	val fontSize = 14.sp * LocalComposePrefs.current.appearanceFontScalePosts
 
-	val shape = RoundedCornerShape(8.dp)
-
-	Column(
-		modifier = Modifier
-			.fillMaxWidth()
-			.border(1.dp, LocalComposeTheme.current.linkButton.borderColor, shape)
-			.background(themeColours.background, shape)
-			.padding(horizontal = 12.dp, vertical = 10.dp)
-	) {
+	AppearancePreviewBox(themeColours.background) {
 		Text(
 			text = stringResource(R.string.post_appearance_preview),
 			color = colour?.let { Color(it.toColorInt()) } ?: themeColours.title,

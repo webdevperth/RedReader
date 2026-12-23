@@ -64,6 +64,7 @@ import org.quantumbadger.redreader.common.TorCommon;
 import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.time.TimeDuration;
 import org.quantumbadger.redreader.common.time.TimestampUTC;
+import org.quantumbadger.redreader.fragments.CommentColourDialog;
 import org.quantumbadger.redreader.fragments.PostAppearanceDialog;
 import org.quantumbadger.redreader.receivers.NewMessageChecker;
 import org.quantumbadger.redreader.reddit.prepared.RedditChangeDataManager;
@@ -366,6 +367,16 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 		if(postAppearancePref != null) {
 			postAppearancePref.setOnPreferenceClickListener(preference -> {
 				PostAppearanceDialog.show((BaseActivity)requireActivity());
+				return true;
+			});
+		}
+
+		final Preference commentColourPref =
+				findPreference(getString(R.string.pref_appearance_comment_text_colour_key));
+
+		if(commentColourPref != null) {
+			commentColourPref.setOnPreferenceClickListener(preference -> {
+				CommentColourDialog.show((BaseActivity)requireActivity());
 				return true;
 			});
 		}

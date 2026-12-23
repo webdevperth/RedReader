@@ -17,15 +17,11 @@
 
 package org.quantumbadger.redreader.fragments
 
-import android.util.TypedValue
-import android.view.ContextThemeWrapper
-import androidx.annotation.AttrRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.quantumbadger.redreader.R
@@ -35,7 +31,6 @@ import org.quantumbadger.redreader.common.PrefsUtility
 import org.quantumbadger.redreader.compose.activity.ComposeDialogFragment
 import org.quantumbadger.redreader.compose.ui.PostAppearanceScreen
 import org.quantumbadger.redreader.compose.ui.PostTitleThemeColours
-import org.quantumbadger.redreader.settings.types.AppearanceTheme
 
 /**
  * Dialog for choosing the font and colour of the titles in post lists.
@@ -58,7 +53,15 @@ class PostAppearanceDialog : ComposeDialogFragment() {
 
 		val initialFont = remember { PrefsUtility.appearance_post_title_font() }
 		val initialColour = remember { PrefsUtility.appearance_post_title_colour() }
-		val themeColours = remember { getThemeColours() }
+		val themeColours = remember {
+			UserThemeColours(baseActivity).let {
+				PostTitleThemeColours(
+					title = it[R.attr.rrPostTitleCol],
+					readTitle = it[R.attr.rrPostTitleReadCol],
+					background = it[R.attr.rrListItemBackgroundCol]
+				)
+			}
+		}
 
 		PostAppearanceScreen(
 			fonts = fonts,
@@ -70,33 +73,6 @@ class PostAppearanceDialog : ComposeDialogFragment() {
 				PrefsUtility.set_appearance_post_title(fontId, colour)
 				dismiss()
 			}
-		)
-	}
-
-	// The settings screens don't use the theme chosen by the user, so it has to
-	// be applied here to show what the post list will look like
-	private fun getThemeColours(): PostTitleThemeColours {
-
-		val context = ContextThemeWrapper(
-			baseActivity,
-			when (PrefsUtility.appearance_theme()) {
-				AppearanceTheme.NIGHT -> R.style.RR_Dark
-				AppearanceTheme.NIGHT_LOWCONTRAST -> R.style.RR_Dark_LowContrast
-				AppearanceTheme.ULTRABLACK -> R.style.RR_Dark_UltraBlack
-				// The light themes only differ in their toolbar colours
-				else -> R.style.RR_Light_Red
-			}
-		)
-
-		fun colour(@AttrRes attr: Int) = TypedValue().run {
-			context.theme.resolveAttribute(attr, this, true)
-			Color(data)
-		}
-
-		return PostTitleThemeColours(
-			title = colour(R.attr.rrPostTitleCol),
-			readTitle = colour(R.attr.rrPostTitleReadCol),
-			background = colour(R.attr.rrListItemBackgroundCol)
 		)
 	}
 }

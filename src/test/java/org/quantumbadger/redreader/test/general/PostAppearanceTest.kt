@@ -209,6 +209,20 @@ class PostAppearanceTest {
 	}
 
 	@Test
+	fun commentColourIsSavedSeparately() {
+		PrefsUtility.set_appearance_comment_text_colour(null)
+		assertNull(PrefsUtility.appearance_comment_text_colour())
+
+		PrefsUtility.set_appearance_comment_text_colour(0xFF0A0B0C.toInt())
+
+		assertEquals(0xFF0A0B0C.toInt(), PrefsUtility.appearance_comment_text_colour())
+		assertNull(PrefsUtility.appearance_post_title_colour())
+
+		PrefsUtility.set_appearance_comment_text_colour(null)
+		assertNull(PrefsUtility.appearance_comment_text_colour())
+	}
+
+	@Test
 	fun preferencesAreSavedAndReset() {
 		assertNull(PrefsUtility.appearance_post_title_font())
 		assertNull(PrefsUtility.appearance_post_title_colour())
