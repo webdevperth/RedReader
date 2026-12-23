@@ -230,7 +230,7 @@ class TitleFilterPageTest {
 		mapOf(
 			"" to "Enter a filter.",
 			"=" to "Enter a regex after the =.",
-			"=*x" to "This isn't a valid regex. The problem is at character 2.",
+			"=*x" to "This isn't a valid regex. The problem is near character 2.",
 			"*" to "This would hide almost everything.",
 			"BIRD" to "This filter is already in the list."
 		).forEach { (filter, message) ->

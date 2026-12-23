@@ -134,7 +134,11 @@ public class PostListingFragment extends RRFragment
 	private final View mOuter;
 
 	private RedditIdAndType mAfter = null;
-	private RedditIdAndType mLastAfter = null;
+
+	// Every page which has been requested so far, other than the first. At the end of a list,
+	// Reddit can go back to an earlier page, which would otherwise be loaded again endlessly.
+	private final HashSet<RedditIdAndType> mRequestedAfters = new HashSet<>();
+
 	private CacheRequest mRequest;
 	private boolean mReadyToDownloadMore = false;
 	private TimestampUTC mTimestamp;
@@ -608,11 +612,15 @@ public class PostListingFragment extends RRFragment
 		mMarkReadOnScrollNextPosition = firstVisiblePosition;
 	}
 
+	private boolean isEndOfList() {
+		return mAfter == null || mRequestedAfters.contains(mAfter);
+	}
+
 	private void onLoadMoreItemsCheck() {
 
 		General.checkThisIsUIThread();
 
-		if(mReadyToDownloadMore && mAfter != null && !mAfter.equals(mLastAfter)) {
+		if(mReadyToDownloadMore && !isEndOfList()) {
 
 			final LinearLayoutManager layoutManager
 					= (LinearLayoutManager)mRecyclerView.getLayoutManager();
@@ -624,7 +632,7 @@ public class PostListingFragment extends RRFragment
 					&& layoutManager.getItemCount()
 					<= mPreviousFirstVisibleItemPosition))) {
 
-				mLastAfter = mAfter;
+				mRequestedAfters.add(mAfter);
 				mReadyToDownloadMore = false;
 
 				final Uri newUri = mPostListingURL.after(mAfter).generateJsonUri();
@@ -829,7 +837,7 @@ public class PostListingFragment extends RRFragment
 			mEmptyViewItem = null;
 		}
 
-		if(mPostCount > 0 || (mAfter != null && !mAfter.equals(mLastAfter))) {
+		if(mPostCount > 0 || !isEndOfList()) {
 			return;
 		}
 

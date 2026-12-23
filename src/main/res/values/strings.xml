@@ -2082,7 +2082,7 @@
 	<string name="title_filters_error_blank_regex">Enter a regex after the =.</string>
 	<string name="title_filters_error_invalid_regex">This isn\'t a valid regex.</string>
 	<!-- Translators: the placeholder is the number of the character where the problem is -->
-	<string name="title_filters_error_invalid_regex_position">This isn\'t a valid regex. The problem is at character %d.</string>
+	<string name="title_filters_error_invalid_regex_position">This isn\'t a valid regex. The problem is near character %d.</string>
 	<string name="title_filters_error_matches_everything">This would hide almost everything.</string>
 	<string name="title_filters_error_duplicate">This filter is already in the list.</string>
 </resources>

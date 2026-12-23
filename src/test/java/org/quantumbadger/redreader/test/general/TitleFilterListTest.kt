@@ -321,6 +321,19 @@ class TitleFilterListTest {
 	}
 
 	@Test
+	fun loadingStopsIfRedditGoesBackToAnEarlierPage() {
+		setFilters("bird")
+		open("/")
+		load(1..3) { "A bird" }
+		load(4..6) { "A bird" }
+		assertEquals(null, emptyText())
+		load(1..3) { "A bird" }
+
+		assertEquals(null, fragment.field<CacheRequest?>("mRequest"))
+		assertEquals(app.getString(R.string.no_posts_yet_hidden), emptyText())
+	}
+
+	@Test
 	fun reappearingPostsAreNotMarkedAsRead() {
 		prefs.edit().putBoolean("pref_behaviour_mark_posts_as_read_on_scroll", true).apply()
 		setFilters("bird")

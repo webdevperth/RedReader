@@ -37,8 +37,8 @@ class TitleFilter private constructor(private val regexes: List<Pattern>) {
 	}
 
 	/**
-	 * Why a filter can't be used. The position is the 1-based index of the character which
-	 * caused the problem, or null if that isn't known.
+	 * Why a filter can't be used. The position is roughly the 1-based index of the character
+	 * which caused the problem (on Android, it can be the one after), or null if unknown.
 	 */
 	data class Error(val problem: Problem, val position: Int? = null)
 
@@ -51,7 +51,7 @@ class TitleFilter private constructor(private val regexes: List<Pattern>) {
 		// In Java, \w and \s only cover ASCII by default. The flag which changes this isn't
 		// supported on Android.
 		private const val WORD_CHAR = "[\\p{L}\\p{Mn}\\p{Nd}\\p{Pc}]"
-		private const val SPACES = "[\\s\\p{Z}]+"
+		private const val SPACES = "[\\s\\p{Z}\\u0085]+"
 
 		@JvmField
 		val NONE = TitleFilter(emptyList())
