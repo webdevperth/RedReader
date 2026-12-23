@@ -124,11 +124,10 @@ public final class FeatureFlagHandler {
 						context,
 						prefs);
 
-				for(final int id : new int[] {
-						R.string.pref_appearance_post_title_colour_key,
-						R.string.pref_appearance_comment_text_colour_key}) {
+				for(final String oldKey : new String[] {
+						ThemeColour.POST_TITLE.getKey(),
+						ThemeColour.COMMENT_BODY.getKey()}) {
 
-					final String oldKey = context.getString(id);
 					final String colour = prefs.getString(oldKey, null);
 
 					if(colour != null) {

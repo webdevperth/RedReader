@@ -19,7 +19,6 @@ package org.quantumbadger.redreader.reddit.prepared;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.TypedArray;
 import android.graphics.Typeface;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -42,6 +41,7 @@ import org.quantumbadger.redreader.common.PrefsUtility;
 import org.quantumbadger.redreader.common.RRThemeAttributes;
 import org.quantumbadger.redreader.common.ScreenreaderPronunciation;
 import org.quantumbadger.redreader.common.StringUtils;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.common.time.TimeFormatHelper;
 import org.quantumbadger.redreader.common.time.TimestampUTC;
 import org.quantumbadger.redreader.reddit.kthings.RedditIdAndType;
@@ -70,20 +70,8 @@ public final class RedditPreparedMessage implements RedditRenderableInboxItem {
 
 		// TODO respect RRTheme
 
-		final int rrCommentHeaderBoldCol;
-		final int rrCommentHeaderAuthorCol;
-
-		{
-			final TypedArray appearance = activity.obtainStyledAttributes(new int[] {
-					R.attr.rrCommentHeaderBoldCol,
-					R.attr.rrCommentHeaderAuthorCol,
-			});
-
-			rrCommentHeaderBoldCol = appearance.getColor(0, 255);
-			rrCommentHeaderAuthorCol = appearance.getColor(1, 255);
-
-			appearance.recycle();
-		}
+		final int rrCommentHeaderBoldCol = ThemeColour.COMMENT_HEADER_BOLD.get(activity);
+		final int rrCommentHeaderAuthorCol = ThemeColour.COMMENT_USERNAME.get(activity);
 
 		body = HtmlReader.parse(message.getBody_html().getDecoded(), activity);
 

@@ -25,6 +25,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import org.quantumbadger.redreader.R;
 import org.quantumbadger.redreader.common.LinkHandler;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.reddit.url.PostCommentListingURL;
 
 public final class CommentSubThreadView extends StatusListItemView {
@@ -41,12 +42,12 @@ public final class CommentSubThreadView extends StatusListItemView {
 		mUrl = url;
 
 		final TypedArray attr = activity.obtainStyledAttributes(new int[] {
-				R.attr.rrCommentSpecificThreadHeaderBackCol,
-				R.attr.rrCommentSpecificThreadHeaderTextCol
+				R.attr.rrCommentSpecificThreadHeaderBackCol
 		});
 
 		final int rrCommentSpecificThreadHeaderBackCol = attr.getColor(0, 0);
-		final int rrCommentSpecificThreadHeaderTextCol = attr.getColor(1, 0);
+		final int rrCommentSpecificThreadHeaderTextCol
+				= ThemeColour.SPECIFIC_THREAD_NOTICE.get(activity);
 
 		attr.recycle();
 

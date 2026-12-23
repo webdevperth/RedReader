@@ -18,7 +18,6 @@
 package org.quantumbadger.redreader.views;
 
 import android.content.Context;
-import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.os.Handler;
@@ -44,6 +43,7 @@ import org.quantumbadger.redreader.common.General;
 import org.quantumbadger.redreader.common.PostTitleFonts;
 import org.quantumbadger.redreader.common.PrefsUtility;
 import org.quantumbadger.redreader.common.RRError;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.fragments.PostListingFragment;
 import org.quantumbadger.redreader.reddit.api.RedditPostActions;
 import org.quantumbadger.redreader.reddit.prepared.InlinePreviewLoader;
@@ -306,24 +306,9 @@ public final class RedditPostView extends FlingableItemView
 		mRightFlingPref =
 				PrefsUtility.pref_behaviour_fling_post_right();
 
-		{
-			final TypedArray attr = context.obtainStyledAttributes(new int[] {
-					R.attr.rrPostTitleCol,
-					R.attr.rrPostTitleReadCol,
-			});
-
-			final Integer customTitleCol = PrefsUtility.appearance_post_title_colour();
-
-			if(customTitleCol == null) {
-				rrPostTitleCol = attr.getColor(0, 0);
-				rrPostTitleReadCol = attr.getColor(1, 0);
-			} else {
-				rrPostTitleCol = customTitleCol;
-				rrPostTitleReadCol = PrefsUtility.dimPostTitleColour(customTitleCol);
-			}
-
-			attr.recycle();
-		}
+		rrPostTitleCol = ThemeColour.POST_TITLE.get(context);
+		rrPostTitleReadCol = ThemeColour.POST_TITLE_READ.get(context);
+		mCommentsText.setTextColor(ThemeColour.POST_COMMENTS_BUTTON.get(context));
 
 		final String titleFont = PrefsUtility.appearance_post_title_font();
 

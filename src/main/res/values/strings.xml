@@ -1999,9 +1999,6 @@
 
 	<!-- 2026-12-23 -->
 	<string name="pref_appearance_post_title_font_key" translatable="false">pref_appearance_post_title_font</string>
-	<string name="pref_appearance_post_title_colour_key" translatable="false">pref_appearance_post_title_colour</string>
-	<!-- Translators: title of a setting, and of the dialog it opens, for changing the colour of the titles in post lists -->
-	<string name="pref_appearance_post_title_colour_title">Post title colour</string>
 	<!-- Translators: button which goes back to the default colour -->
 	<string name="post_appearance_reset">Reset</string>
 	<!-- Translators: sample post title, for previewing the chosen colour -->
@@ -2012,9 +2009,6 @@
 	<string name="colour_picker_hue">Hue</string>
 	<string name="colour_picker_saturation">Saturation</string>
 	<string name="colour_picker_lightness">Lightness</string>
-	<string name="pref_appearance_comment_text_colour_key" translatable="false">pref_appearance_comment_text_colour</string>
-	<!-- Translators: title of a setting, and of the dialog it opens, for changing the colour of the text of comments -->
-	<string name="pref_appearance_comment_text_colour_title">Comment text colour</string>
 	<!-- Translators: sample comment, for previewing the chosen colour -->
 	<string name="comment_text_colour_preview">This is how the text of a comment will look</string>
 	<!-- Translators: shown in a dialog for choosing colours, which only apply in this theme. The placeholder is the name of the theme, such as Night -->
@@ -2024,4 +2018,39 @@
 	<string name="prefs_category_colours">Colours</string>
 	<!-- Translators: title of the page for changing the colours of a theme. The placeholder is the name of the theme, such as Night -->
 	<string name="colours_title_with_theme">Colours: %s</string>
+
+	<!-- Translators: headings on the Colours page, naming the part of the app where the colours are used -->
+	<string name="theme_colour_group_post_lists">Post lists</string>
+	<string name="theme_colour_group_labels">Labels</string>
+	<string name="theme_colour_group_comments">Comments and inbox</string>
+	<string name="theme_colour_group_elsewhere">Elsewhere</string>
+
+	<!-- Translators: settings on the Colours page, each for changing the colour of a type of text -->
+	<string name="theme_colour_post_title">Title, unread</string>
+	<string name="theme_colour_post_title_read">Title, read</string>
+	<!-- Translators: the emphasised parts of the line below a post title, such as the score and the author -->
+	<string name="theme_colour_post_subtitle_bold">Subtitle, bold parts</string>
+	<string name="theme_colour_score_upvoted">Score, upvoted</string>
+	<string name="theme_colour_score_downvoted">Score, downvoted</string>
+	<string name="theme_colour_comments_button">Comments button</string>
+	<!-- Translators: the text shown behind a post or comment while it's swiped sideways, saying what the swipe will do -->
+	<string name="theme_colour_swipe_hint">Swipe action hint</string>
+	<!-- Translators: names of labels shown on posts. Gold is a Reddit award -->
+	<string name="theme_colour_label_flair">Flair</string>
+	<string name="theme_colour_label_gold">Gold</string>
+	<string name="theme_colour_label_crosspost">Crosspost</string>
+	<string name="theme_colour_label_locked">Locked</string>
+	<string name="theme_colour_comment_body">Body text</string>
+	<!-- Translators: the line above a comment, with its author, score and age -->
+	<string name="theme_colour_comment_header">Header</string>
+	<string name="theme_colour_comment_header_bold">Header, bold parts</string>
+	<string name="theme_colour_comment_username">Username</string>
+	<!-- Translators: the notice shown when viewing only one thread of comments -->
+	<string name="theme_colour_specific_thread">\"Specific thread\" notice</string>
+	<string name="theme_colour_main_text">Main text</string>
+	<string name="theme_colour_secondary_text">Secondary text</string>
+	<string name="theme_colour_section_heading">Section headings</string>
+	<string name="theme_colour_list_details">Account and session list details</string>
+	<!-- Translators: the buttons on the subreddit search page, for going straight to a subreddit, user or URL -->
+	<string name="theme_colour_quick_link_button">Quick link buttons</string>
 </resources>

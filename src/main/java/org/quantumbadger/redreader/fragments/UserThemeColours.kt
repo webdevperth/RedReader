@@ -14,16 +14,14 @@
  * You should have received a copy of the GNU General Public License
  * along with RedReader.  If not, see <http://www.gnu.org/licenses/>.
  ******************************************************************************/
-
 package org.quantumbadger.redreader.fragments
 
 import android.content.Context
-import android.util.TypedValue
 import android.view.ContextThemeWrapper
-import androidx.annotation.AttrRes
-import androidx.compose.ui.graphics.Color
+import androidx.annotation.ColorInt
 import org.quantumbadger.redreader.R
 import org.quantumbadger.redreader.common.PrefsUtility
+import org.quantumbadger.redreader.common.ThemeColour
 import org.quantumbadger.redreader.settings.types.AppearanceTheme
 
 /**
@@ -46,16 +44,32 @@ class UserThemeColours(context: Context) {
 	private val themedContext = ContextThemeWrapper(
 		context,
 		when (theme) {
+			AppearanceTheme.RED -> R.style.RR_Light_Red
+			AppearanceTheme.GREEN -> R.style.RR_Light_Green
+			AppearanceTheme.BLUE -> R.style.RR_Light_Blue
+			AppearanceTheme.LTBLUE -> R.style.RR_Light_LtBlue
+			AppearanceTheme.ORANGE -> R.style.RR_Light_Orange
+			AppearanceTheme.GRAY -> R.style.RR_Light_Gray
 			AppearanceTheme.NIGHT -> R.style.RR_Dark
 			AppearanceTheme.NIGHT_LOWCONTRAST -> R.style.RR_Dark_LowContrast
 			AppearanceTheme.ULTRABLACK -> R.style.RR_Dark_UltraBlack
-			// The light themes only differ in their toolbar colours
-			else -> R.style.RR_Light_Red
 		}
 	)
 
-	operator fun get(@AttrRes attr: Int) = TypedValue().run {
-		themedContext.theme.resolveAttribute(attr, this, true)
-		Color(data)
-	}
+	/** The background of posts and comments. */
+	@get:ColorInt
+	val background: Int = ThemeColour.resolve(themedContext, R.attr.rrListItemBackgroundCol)
+
+	/** The colour in use: the user's choice, or otherwise the theme's own. */
+	@ColorInt
+	fun getCurrent(colour: ThemeColour) = colour.get(themedContext)
+
+	/** The theme's own colour, ignoring the user's choice. */
+	@ColorInt
+	fun getDefault(colour: ThemeColour) = ThemeColour.resolve(themedContext, colour.attr)
+
+	/** The background of this type of text, or null if it doesn't have its own. */
+	@ColorInt
+	fun getOwnBackground(colour: ThemeColour) =
+		colour.backgroundAttr?.let { ThemeColour.resolve(themedContext, it) }
 }

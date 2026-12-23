@@ -740,33 +740,38 @@ public final class PrefsUtility {
 	}
 
 	/**
-	 * The colour to use for titles in post lists in the current theme, or null
-	 * to use the theme's own colour.
+	 * The user's choice for a colour in the current theme, or null to use the
+	 * theme's own colour.
 	 */
 	@Nullable
 	@ColorInt
-	public static Integer appearance_post_title_colour() {
-		return getThemeColour(R.string.pref_appearance_post_title_colour_key);
+	public static Integer appearance_theme_colour(@NonNull final ThemeColour colour) {
+
+		final String value = sharedPrefs.getString(getCurrentThemeColourKey(colour), null);
+
+		if(value == null) {
+			return null;
+		}
+
+		try {
+			return Color.parseColor(value);
+		} catch(final IllegalArgumentException e) {
+			return null;
+		}
 	}
 
-	public static void set_appearance_post_title_colour(
-			@Nullable @ColorInt final Integer colour) {
-		setThemeColour(R.string.pref_appearance_post_title_colour_key, colour);
-	}
+	public static void set_appearance_theme_colour(
+			@NonNull final ThemeColour colour,
+			@Nullable @ColorInt final Integer value) {
 
-	/**
-	 * The colour to use for the text of comments in the current theme, or null
-	 * to use the theme's own colour.
-	 */
-	@Nullable
-	@ColorInt
-	public static Integer appearance_comment_text_colour() {
-		return getThemeColour(R.string.pref_appearance_comment_text_colour_key);
-	}
-
-	public static void set_appearance_comment_text_colour(
-			@Nullable @ColorInt final Integer colour) {
-		setThemeColour(R.string.pref_appearance_comment_text_colour_key, colour);
+		// Setting a preference to null removes it
+		sharedPrefs.edit()
+				.putString(
+						getCurrentThemeColourKey(colour),
+						value == null
+								? null
+								: String.format(Locale.US, "#%06X", value & 0xFFFFFF))
+				.apply();
 	}
 
 	/**
@@ -782,48 +787,8 @@ public final class PrefsUtility {
 		return baseKey + "_" + theme;
 	}
 
-	private static String getCurrentThemeColourKey(@StringRes final int prefKey) {
-		return getThemeColourKey(getPrefKey(prefKey), appearance_theme().getStringValue());
-	}
-
-	private static void setThemeColour(
-			@StringRes final int prefKey,
-			@Nullable @ColorInt final Integer colour) {
-
-		// Setting a preference to null removes it
-		sharedPrefs.edit()
-				.putString(
-						getCurrentThemeColourKey(prefKey),
-						colour == null
-								? null
-								: String.format(Locale.US, "#%06X", colour & 0xFFFFFF))
-				.apply();
-	}
-
-	@Nullable
-	@ColorInt
-	private static Integer getThemeColour(@StringRes final int prefKey) {
-
-		final String value = sharedPrefs.getString(getCurrentThemeColourKey(prefKey), null);
-
-		if(value == null) {
-			return null;
-		}
-
-		try {
-			return Color.parseColor(value);
-		} catch(final IllegalArgumentException e) {
-			return null;
-		}
-	}
-
-	/**
-	 * The colour for the titles of posts which have been read. This is made
-	 * partly transparent, so that it's less prominent on any background.
-	 */
-	@ColorInt
-	public static int dimPostTitleColour(@ColorInt final int colour) {
-		return (colour & 0xFFFFFF) | 0x8C000000;
+	private static String getCurrentThemeColourKey(@NonNull final ThemeColour colour) {
+		return getThemeColourKey(colour.getKey(), appearance_theme().getStringValue());
 	}
 
 	public static int appearance_post_age_units() {

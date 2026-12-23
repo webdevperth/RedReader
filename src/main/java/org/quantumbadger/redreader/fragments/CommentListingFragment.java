@@ -57,6 +57,7 @@ import org.quantumbadger.redreader.common.General;
 import org.quantumbadger.redreader.common.PrefsUtility;
 import org.quantumbadger.redreader.common.RRError;
 import org.quantumbadger.redreader.common.RRThemeAttributes;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.common.TimestampBound;
 import org.quantumbadger.redreader.common.time.TimeDuration;
 import org.quantumbadger.redreader.common.time.TimestampUTC;
@@ -643,6 +644,9 @@ public class CommentListingFragment extends RRFragment
 						R.layout.no_items_yet,
 						mRecyclerView,
 						false);
+
+				((TextView)emptyView.findViewById(R.id.empty_view_text))
+						.setTextColor(ThemeColour.SECONDARY_TEXT.get(getContext()));
 
 				if(mCommentListingManager.isSearchListing()) {
 					((TextView)emptyView.findViewById(R.id.empty_view_text))

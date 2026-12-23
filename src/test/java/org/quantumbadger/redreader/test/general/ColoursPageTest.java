@@ -49,7 +49,6 @@ import org.robolectric.annotation.Config;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -195,19 +194,32 @@ public class ColoursPageTest {
 
 		final SettingsActivity activity = openSettings(SettingsActivity.PANEL_COLOURS);
 
-		// There are no headings
 		assertEquals(
-				Arrays.asList("Post title colour", "Comment text colour"),
+				Arrays.asList(
+						"Post lists/Title, unread",
+						"Post lists/Title, read",
+						"Post lists/Subtitle, bold parts",
+						"Post lists/Score, upvoted",
+						"Post lists/Score, downvoted",
+						"Post lists/Comments button",
+						"Post lists/Swipe action hint",
+						"Labels/Flair",
+						"Labels/Gold",
+						"Labels/Crosspost",
+						"Labels/Locked",
+						"Comments and inbox/Body text",
+						"Comments and inbox/Header",
+						"Comments and inbox/Header, bold parts",
+						"Comments and inbox/Username",
+						"Comments and inbox/\"Specific thread\" notice",
+						"Elsewhere/Main text",
+						"Elsewhere/Secondary text",
+						"Elsewhere/Section headings",
+						"Elsewhere/Account and session list details",
+						"Elsewhere/Quick link buttons"),
 				getSettings(activity));
 
 		assertEquals("Colours: Night", String.valueOf(activity.getTitle()));
-	}
-
-	@Test
-	public void coloursAreNoLongerInAppearance() {
-		assertTrue(Collections.disjoint(
-				getSettings(openSettings("appearance")),
-				Arrays.asList("Posts/Post title colour", "Comments/Comment text colour")));
 	}
 
 	@Test

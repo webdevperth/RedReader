@@ -47,6 +47,7 @@ import org.quantumbadger.redreader.common.PrefsUtility;
 import org.quantumbadger.redreader.common.Priority;
 import org.quantumbadger.redreader.common.RRError;
 import org.quantumbadger.redreader.common.ScreenreaderPronunciation;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.datastream.SeekableInputStream;
 import org.quantumbadger.redreader.common.time.TimeFormatHelper;
@@ -196,38 +197,32 @@ public final class RedditPreparedPost implements RedditChangeDataManager.Listene
 		}
 
 		final TypedArray appearance = context.obtainStyledAttributes(new int[] {
-				R.attr.rrPostSubtitleBoldCol,
-				R.attr.rrPostSubtitleUpvoteCol,
-				R.attr.rrPostSubtitleDownvoteCol,
 				R.attr.rrFlairBackCol,
-				R.attr.rrFlairTextCol,
-				R.attr.rrGoldTextCol,
 				R.attr.rrGoldBackCol,
-				R.attr.rrCrosspostTextCol,
 				R.attr.rrCrosspostBackCol,
-				R.attr.rrLockedpostTextCol,
 				R.attr.rrLockedpostBackCol
 		});
+
+		final int rrFlairBackCol = appearance.getColor(0, 255);
+		final int rrGoldBackCol = appearance.getColor(1, 255);
+		final int rrCrosspostBackCol = appearance.getColor(2, 255);
+		final int rrLockedpostBackCol = appearance.getColor(3, 255);
+
+		appearance.recycle();
 
 		final int boldCol;
 		if(headerMode) {
 			boldCol = Color.WHITE;
 		} else {
-			boldCol = appearance.getColor(0, 255);
+			boldCol = ThemeColour.POST_SUBTITLE_BOLD.get(context);
 		}
 
-		final int rrPostSubtitleUpvoteCol = appearance.getColor(1, 255);
-		final int rrPostSubtitleDownvoteCol = appearance.getColor(2, 255);
-		final int rrFlairBackCol = appearance.getColor(3, 255);
-		final int rrFlairTextCol = appearance.getColor(4, 255);
-		final int rrGoldTextCol = appearance.getColor(5, 255);
-		final int rrGoldBackCol = appearance.getColor(6, 255);
-		final int rrCrosspostTextCol = appearance.getColor(7, 255);
-		final int rrCrosspostBackCol = appearance.getColor(8, 255);
-		final int rrLockedpostTextCol = appearance.getColor(9, 255);
-		final int rrLockedpostBackCol = appearance.getColor(10, 255);
-
-		appearance.recycle();
+		final int rrPostSubtitleUpvoteCol = ThemeColour.SCORE_UPVOTED.get(context);
+		final int rrPostSubtitleDownvoteCol = ThemeColour.SCORE_DOWNVOTED.get(context);
+		final int rrFlairTextCol = ThemeColour.LABEL_FLAIR.get(context);
+		final int rrGoldTextCol = ThemeColour.LABEL_GOLD.get(context);
+		final int rrCrosspostTextCol = ThemeColour.LABEL_CROSSPOST.get(context);
+		final int rrLockedpostTextCol = ThemeColour.LABEL_LOCKED.get(context);
 
 		final BetterSSB postListDescSb = new BetterSSB();
 

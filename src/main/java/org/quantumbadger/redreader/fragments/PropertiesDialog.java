@@ -36,6 +36,7 @@ import com.google.android.material.textview.MaterialTextView;
 import org.quantumbadger.redreader.R;
 import org.quantumbadger.redreader.activities.BaseActivity;
 import org.quantumbadger.redreader.common.General;
+import org.quantumbadger.redreader.common.ThemeColour;
 
 public abstract class PropertiesDialog extends AppCompatDialogFragment {
 
@@ -64,12 +65,11 @@ public abstract class PropertiesDialog extends AppCompatDialogFragment {
 		final BaseActivity activity = (BaseActivity)getActivity();
 
 		final TypedArray attr = activity.obtainStyledAttributes(new int[] {
-				androidx.appcompat.R.attr.colorPrimary,
-				R.attr.rrMainTextCol
+				androidx.appcompat.R.attr.colorPrimary
 		});
 
 		colorPrimary = attr.getColor(0, 0);
-		rrCommentBodyCol = attr.getColor(1, 0);
+		rrCommentBodyCol = ThemeColour.MAIN_TEXT.get(activity);
 
 		attr.recycle();
 

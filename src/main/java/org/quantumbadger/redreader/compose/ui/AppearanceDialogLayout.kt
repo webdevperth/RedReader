@@ -159,10 +159,10 @@ fun TextColourPicker(
 	ColourPicker(
 		colour = colour ?: themeHsl,
 		onColourChange = {
-			// The theme's own colour is black or grey, so changing only its hue
-			// would have no visible effect
+			// If the theme's own colour is black, white or grey, then changing
+			// only its hue would have no visible effect
 			onColourChange(
-				if (colour == null && it.hue != themeHsl.hue) {
+				if (colour == null && themeHsl.saturation == 0f && it.hue != themeHsl.hue) {
 					HslColour(it.hue, 1f, 0.5f)
 				} else {
 					it

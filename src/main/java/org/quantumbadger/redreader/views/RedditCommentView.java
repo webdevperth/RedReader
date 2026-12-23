@@ -70,7 +70,6 @@ public class RedditCommentView extends FlingableItemView
 	private final LinearLayout mIndentedContent;
 
 	private final float mBodyFontScale;
-	private final int mBodyTextCol;
 
 	private final boolean mShowLinkButtons;
 
@@ -353,8 +352,7 @@ public class RedditCommentView extends FlingableItemView
 
 		mBodyFontScale = PrefsUtility.appearance_fontscale_bodytext();
 
-		final Integer customTextCol = PrefsUtility.appearance_comment_text_colour();
-		mBodyTextCol = customTextCol == null ? mTheme.rrCommentBodyCol : customTextCol;
+		mHeader.setTextColor(mTheme.rrCommentHeaderCol);
 
 		final float mHeaderFontScale = PrefsUtility.appearance_fontscale_comment_headers();
 
@@ -416,7 +414,7 @@ public class RedditCommentView extends FlingableItemView
 		mBodyHolder.removeAllViews();
 		final View commentBody = comment.asComment().getBody(
 				activity,
-				mBodyTextCol,
+				mTheme.rrCommentBodyCol,
 				13.0f * mBodyFontScale,
 				mShowLinkButtons && !hideLinkButtons);
 

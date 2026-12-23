@@ -60,12 +60,12 @@ import org.quantumbadger.redreader.common.General;
 import org.quantumbadger.redreader.common.LinkHandler;
 import org.quantumbadger.redreader.common.PrefsBackup;
 import org.quantumbadger.redreader.common.PrefsUtility;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.common.TorCommon;
 import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.time.TimeDuration;
 import org.quantumbadger.redreader.common.time.TimestampUTC;
-import org.quantumbadger.redreader.fragments.CommentColourDialog;
-import org.quantumbadger.redreader.fragments.PostTitleColourDialog;
+import org.quantumbadger.redreader.fragments.ThemeColourDialog;
 import org.quantumbadger.redreader.fragments.UserThemeColours;
 import org.quantumbadger.redreader.receivers.NewMessageChecker;
 import org.quantumbadger.redreader.reddit.prepared.RedditChangeDataManager;
@@ -110,6 +110,12 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 		// The preference list extends behind the navigation bar (see
 		// SettingsActivity), so keep the last preference clear of it
 		General.applySystemBarPadding(getListView());
+
+		if(SettingsActivity.PANEL_COLOURS.equals(requireArguments().getString("panel"))) {
+			// Show the colours on the background they'll have in the app
+			view.setBackgroundColor(new UserThemeColours(requireActivity()).getBackground());
+			setDivider(null);
+		}
 
 		final ListPreference swipeZonePref = findPreference(getString(
 				R.string.pref_behaviour_bezel_toolbar_swipezone_key));
@@ -370,24 +376,8 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 			});
 		}
 
-		final Preference postTitleColourPref =
-				findPreference(getString(R.string.pref_appearance_post_title_colour_key));
-
-		if(postTitleColourPref != null) {
-			postTitleColourPref.setOnPreferenceClickListener(preference -> {
-				PostTitleColourDialog.show((BaseActivity)requireActivity());
-				return true;
-			});
-		}
-
-		final Preference commentColourPref =
-				findPreference(getString(R.string.pref_appearance_comment_text_colour_key));
-
-		if(commentColourPref != null) {
-			commentColourPref.setOnPreferenceClickListener(preference -> {
-				CommentColourDialog.show((BaseActivity)requireActivity());
-				return true;
-			});
+		if(SettingsActivity.PANEL_COLOURS.equals(panel)) {
+			addThemeColourPrefs();
 		}
 
 		if(versionPref != null) {
@@ -696,6 +686,42 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 			}
 
 		}
+	}
+
+	private void addThemeColourPrefs() {
+
+		final BaseActivity activity = (BaseActivity)requireActivity();
+		final PreferenceScreen screen = getPreferenceScreen();
+		final UserThemeColours themeColours = new UserThemeColours(activity);
+
+		for(final ThemeColour.Group group : ThemeColour.Group.values()) {
+
+			final ThemeColourCategory category
+					= new ThemeColourCategory(activity, group, themeColours);
+
+			screen.addPreference(category);
+
+			for(final ThemeColour colour : ThemeColour.values()) {
+				if(colour.getGroup() == group) {
+					category.addPreference(
+							new ThemeColourPreference(activity, colour, themeColours));
+				}
+			}
+		}
+
+		configureAllPrefsAppearance(screen);
+
+		getParentFragmentManager().setFragmentResultListener(
+				ThemeColourDialog.RESULT_SAVED,
+				this,
+				(requestKey, result) -> {
+					for(final ThemeColour colour : ThemeColour.values()) {
+						final ThemeColourPreference pref = findPreference(colour.getKey());
+						if(pref != null) {
+							pref.refresh();
+						}
+					}
+				});
 	}
 
 	//Based on https://stackoverflow.com/a/55724743

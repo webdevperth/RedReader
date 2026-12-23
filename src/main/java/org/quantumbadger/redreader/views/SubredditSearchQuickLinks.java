@@ -19,6 +19,7 @@ package org.quantumbadger.redreader.views;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.util.AttributeSet;
 
 import androidx.annotation.NonNull;
@@ -32,6 +33,7 @@ import org.quantumbadger.redreader.R;
 import org.quantumbadger.redreader.activities.PostListingActivity;
 import org.quantumbadger.redreader.common.EventListenerSet;
 import org.quantumbadger.redreader.common.LinkHandler;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.reddit.url.SearchPostListURL;
 
@@ -81,6 +83,28 @@ public class SubredditSearchQuickLinks extends FlexboxLayout {
 		mButtonSearch = Objects.requireNonNull(
 				(MaterialButton)findViewById(R.id.button_go_to_search));
 
+		final Integer customCol = ThemeColour.QUICK_LINK_BUTTON.getCustom();
+
+		if(customCol != null) {
+
+			final ColorStateList defaultCols = mButtonSearch.getTextColors();
+			final int[] disabledState = {-android.R.attr.state_enabled};
+
+			final ColorStateList cols = new ColorStateList(
+					new int[][] {disabledState, {}},
+					new int[] {
+							defaultCols.getColorForState(
+									disabledState,
+									defaultCols.getDefaultColor()),
+							customCol
+					});
+
+			for(final MaterialButton button : new MaterialButton[] {
+					mButtonSubreddit, mButtonUser, mButtonUrl, mButtonSearch}) {
+				button.setTextColor(cols);
+				button.setIconTint(cols);
+			}
+		}
 	}
 
 	public void bind(

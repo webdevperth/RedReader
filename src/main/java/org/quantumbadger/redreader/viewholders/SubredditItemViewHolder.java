@@ -33,6 +33,7 @@ import org.quantumbadger.redreader.common.LinkHandler;
 import org.quantumbadger.redreader.common.Optional;
 import org.quantumbadger.redreader.common.PrefsUtility;
 import org.quantumbadger.redreader.common.RRThemeAttributes;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.reddit.SubredditDetails;
 import org.quantumbadger.redreader.reddit.prepared.bodytext.BodyElement;
 import org.quantumbadger.redreader.reddit.prepared.html.HtmlReader;
@@ -69,6 +70,9 @@ public class SubredditItemViewHolder extends RecyclerView.ViewHolder {
 		mSupportingText = this.itemView.findViewById(R.id.subreddit_item_view_supporting_text);
 		mActions = this.itemView.findViewById(R.id.subreddit_item_view_actions);
 		mGoButton = this.itemView.findViewById(R.id.subreddit_item_view_go);
+
+		mPrimaryText.setTextColor(mTheme.rrMainTextCol);
+		mSubText.setTextColor(ThemeColour.SECONDARY_TEXT.get(activity));
 	}
 
 	public void bind(@NonNull final SubredditDetails subreddit) {

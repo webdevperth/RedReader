@@ -34,6 +34,7 @@ import org.quantumbadger.redreader.activities.SessionChangeListener;
 import org.quantumbadger.redreader.cache.CacheEntry;
 import org.quantumbadger.redreader.cache.CacheManager;
 import org.quantumbadger.redreader.common.BetterSSB;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.time.TimeDuration;
 import org.quantumbadger.redreader.common.time.TimeFormatHelper;
@@ -124,10 +125,7 @@ public class SessionListAdapter extends HeaderRecyclerAdapter<RecyclerView.ViewH
 		}
 
 		if(session.session.equals(current)) {
-			final TypedArray attr
-					= context.obtainStyledAttributes(new int[] {R.attr.rrListSubtitleCol});
-			final int col = attr.getColor(0, 0);
-			attr.recycle();
+			final int col = ThemeColour.LIST_DETAILS.get(context);
 
 			name.append(
 					"  (" + context.getString(R.string.session_active) + ")",

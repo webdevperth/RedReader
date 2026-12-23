@@ -36,6 +36,7 @@ import org.quantumbadger.redreader.account.RedditAccountManager
 import org.quantumbadger.redreader.activities.OAuthLoginActivity
 import org.quantumbadger.redreader.common.BetterSSB
 import org.quantumbadger.redreader.common.LinkHandler
+import org.quantumbadger.redreader.common.ThemeColour
 import org.quantumbadger.redreader.common.UriString
 import org.quantumbadger.redreader.reddit.api.RedditOAuth.needsRelogin
 import org.quantumbadger.redreader.viewholders.VH1Text
@@ -118,9 +119,7 @@ class AccountListAdapter(private val context: AppCompatActivity, private val fra
 			username.append(account.username, 0)
 		}
 		if (account == accountManager.defaultAccount) {
-			val attr = context.obtainStyledAttributes(intArrayOf(R.attr.rrListSubtitleCol))
-			val col = attr.getColor(0, 0)
-			attr.recycle()
+			val col = ThemeColour.LIST_DETAILS.get(context)
 			username.append(
 				"  (" + context.getString(R.string.accounts_active) + ")",
 				BetterSSB.FOREGROUND_COLOR or BetterSSB.SIZE,

@@ -25,6 +25,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import org.quantumbadger.redreader.R;
 import org.quantumbadger.redreader.common.LinkHandler;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.receivers.announcements.Announcement;
 import org.quantumbadger.redreader.receivers.announcements.AnnouncementDownloader;
 
@@ -44,6 +45,10 @@ public class AnnouncementView extends FrameLayout {
 
 		final Button buttonView = findViewById(R.id.announcement_view_button_view);
 		final Button buttonDismiss = findViewById(R.id.announcement_view_button_dismiss);
+
+		final int textCol = ThemeColour.MAIN_TEXT.get(activity);
+		textTitle.setTextColor(textCol);
+		textMessage.setTextColor(textCol);
 
 		textTitle.setText(announcement.title);
 

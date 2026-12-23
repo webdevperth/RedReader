@@ -27,6 +27,7 @@ import org.quantumbadger.redreader.R
 import org.quantumbadger.redreader.common.General
 import org.quantumbadger.redreader.common.PrefsUtility
 import org.quantumbadger.redreader.common.RRThemeAttributes
+import org.quantumbadger.redreader.common.ThemeColour
 import org.quantumbadger.redreader.reddit.RedditCommentListItem
 import org.quantumbadger.redreader.reddit.kthings.JsonUtils
 import org.quantumbadger.redreader.reddit.kthings.RedditThing
@@ -65,11 +66,11 @@ class CommentColourTest {
 			}
 		}
 
-		PrefsUtility.set_appearance_comment_text_colour(null)
+		PrefsUtility.set_appearance_theme_colour(ThemeColour.COMMENT_BODY, null)
 
 		val activity = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
 		PrefsUtility.applyTheme(activity)
-		val theme = RRThemeAttributes(activity)
+		val themeColour = RRThemeAttributes(activity).rrCommentBodyCol
 
 		val html = "<div><p>Plain</p><blockquote><p>Quote</p></blockquote>" +
 			"<ul><li>Bullet</li></ul></div>"
@@ -90,18 +91,23 @@ class CommentColourTest {
 			null
 		)
 
-		fun bodyColours() = RedditCommentView(activity, theme, null, null).run {
+		fun bodyColours() = RedditCommentView(
+			activity,
+			RRThemeAttributes(activity),
+			null,
+			null
+		).run {
 			reset(activity, item)
 			textViews(findViewById(R.id.view_reddit_comment_bodyholder))
 				.filter { it.text.toString() in setOf("Plain", "Quote", "Bullet") }
 				.map { it.currentTextColor }
 		}
 
-		assertEquals(List(3) { theme.rrCommentBodyCol }, bodyColours())
+		assertEquals(List(3) { themeColour }, bodyColours())
 
-		PrefsUtility.set_appearance_comment_text_colour(0xFF00A0FF.toInt())
+		PrefsUtility.set_appearance_theme_colour(ThemeColour.COMMENT_BODY, 0xFF00A0FF.toInt())
 		assertEquals(List(3) { 0xFF00A0FF.toInt() }, bodyColours())
 
-		PrefsUtility.set_appearance_comment_text_colour(null)
+		PrefsUtility.set_appearance_theme_colour(ThemeColour.COMMENT_BODY, null)
 	}
 }

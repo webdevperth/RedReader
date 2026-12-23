@@ -28,6 +28,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import org.quantumbadger.redreader.R;
 import org.quantumbadger.redreader.adapters.GroupedRecyclerViewAdapter;
+import org.quantumbadger.redreader.common.ThemeColour;
 
 public class GroupedRecyclerViewItemListSectionHeaderView
 		extends GroupedRecyclerViewAdapter.Item {
@@ -61,6 +62,7 @@ public class GroupedRecyclerViewItemListSectionHeaderView
 
 		final TextView view = (TextView)viewHolder.itemView;
 		view.setText(mText);
+		view.setTextColor(ThemeColour.SECTION_HEADING.get(view.getContext()));
 
 		//From https://stackoverflow.com/a/54082384
 		ViewCompat.setAccessibilityDelegate(view, new AccessibilityDelegateCompat() {

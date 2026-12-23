@@ -34,6 +34,7 @@ import org.quantumbadger.redreader.common.General
 import org.quantumbadger.redreader.common.HslColour
 import org.quantumbadger.redreader.common.PostTitleFonts
 import org.quantumbadger.redreader.common.PrefsUtility
+import org.quantumbadger.redreader.common.ThemeColour
 import org.quantumbadger.redreader.settings.types.AppearanceTheme
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -204,33 +205,25 @@ class PostAppearanceTest {
 		assertEquals(Color.RED, HslColour(360f, 1f, 0.5f).toColorInt())
 	}
 
-	@Test
-	fun readTitlesKeepTheirColourButAreFainter() {
-		val dimmed = PrefsUtility.dimPostTitleColour(0xFF123456.toInt())
-
-		assertEquals(0x123456, dimmed and 0xFFFFFF)
-		assertTrue(Color.alpha(dimmed) in 0x60..0xB0)
-	}
-
 	private fun setTheme(theme: String) = prefs.edit()
 		.putString("pref_appearance_theme", theme)
 		.apply()
 
 	@Test
 	fun coloursAreSavedAndReset() {
-		assertNull(PrefsUtility.appearance_post_title_colour())
-		assertNull(PrefsUtility.appearance_comment_text_colour())
+		assertNull(ThemeColour.POST_TITLE.custom)
+		assertNull(ThemeColour.COMMENT_BODY.custom)
 
-		PrefsUtility.set_appearance_post_title_colour(0xFF00A0FF.toInt())
-		PrefsUtility.set_appearance_comment_text_colour(0xFF0A0B0C.toInt())
+		PrefsUtility.set_appearance_theme_colour(ThemeColour.POST_TITLE, 0xFF00A0FF.toInt())
+		PrefsUtility.set_appearance_theme_colour(ThemeColour.COMMENT_BODY, 0xFF0A0B0C.toInt())
 
-		assertEquals(0xFF00A0FF.toInt(), PrefsUtility.appearance_post_title_colour())
-		assertEquals(0xFF0A0B0C.toInt(), PrefsUtility.appearance_comment_text_colour())
+		assertEquals(0xFF00A0FF.toInt(), ThemeColour.POST_TITLE.custom)
+		assertEquals(0xFF0A0B0C.toInt(), ThemeColour.COMMENT_BODY.custom)
 
-		PrefsUtility.set_appearance_post_title_colour(null)
+		PrefsUtility.set_appearance_theme_colour(ThemeColour.POST_TITLE, null)
 
-		assertNull(PrefsUtility.appearance_post_title_colour())
-		assertEquals(0xFF0A0B0C.toInt(), PrefsUtility.appearance_comment_text_colour())
+		assertNull(ThemeColour.POST_TITLE.custom)
+		assertEquals(0xFF0A0B0C.toInt(), ThemeColour.COMMENT_BODY.custom)
 	}
 
 	@Test
@@ -240,22 +233,22 @@ class PostAppearanceTest {
 
 		themes.forEach {
 			setTheme(it.stringValue)
-			assertNull(PrefsUtility.appearance_post_title_colour())
-			assertNull(PrefsUtility.appearance_comment_text_colour())
-			PrefsUtility.set_appearance_post_title_colour(colour(it))
-			PrefsUtility.set_appearance_comment_text_colour(colour(it))
+			assertNull(ThemeColour.POST_TITLE.custom)
+			assertNull(ThemeColour.COMMENT_BODY.custom)
+			PrefsUtility.set_appearance_theme_colour(ThemeColour.POST_TITLE, colour(it))
+			PrefsUtility.set_appearance_theme_colour(ThemeColour.COMMENT_BODY, colour(it))
 		}
 
 		// Resetting one theme leaves the others alone
 		setTheme("night")
-		PrefsUtility.set_appearance_post_title_colour(null)
-		PrefsUtility.set_appearance_comment_text_colour(null)
+		PrefsUtility.set_appearance_theme_colour(ThemeColour.POST_TITLE, null)
+		PrefsUtility.set_appearance_theme_colour(ThemeColour.COMMENT_BODY, null)
 
 		themes.forEach {
 			setTheme(it.stringValue)
 			val expected = if (it == AppearanceTheme.NIGHT) null else colour(it)
-			assertEquals(expected, PrefsUtility.appearance_post_title_colour())
-			assertEquals(expected, PrefsUtility.appearance_comment_text_colour())
+			assertEquals(expected, ThemeColour.POST_TITLE.custom)
+			assertEquals(expected, ThemeColour.COMMENT_BODY.custom)
 		}
 	}
 
@@ -270,15 +263,15 @@ class PostAppearanceTest {
 		repeat(2) {
 			FeatureFlagHandler.handleUpgrade(RuntimeEnvironment.getApplication())
 
-			assertEquals(0xFF112233.toInt(), PrefsUtility.appearance_post_title_colour())
-			assertEquals(0xFF445566.toInt(), PrefsUtility.appearance_comment_text_colour())
+			assertEquals(0xFF112233.toInt(), ThemeColour.POST_TITLE.custom)
+			assertEquals(0xFF445566.toInt(), ThemeColour.COMMENT_BODY.custom)
 			assertFalse(prefs.contains("pref_appearance_post_title_colour"))
 			assertFalse(prefs.contains("pref_appearance_comment_text_colour"))
 		}
 
 		setTheme("red")
 		FeatureFlagHandler.handleUpgrade(RuntimeEnvironment.getApplication())
-		assertNull(PrefsUtility.appearance_post_title_colour())
-		assertNull(PrefsUtility.appearance_comment_text_colour())
+		assertNull(ThemeColour.POST_TITLE.custom)
+		assertNull(ThemeColour.COMMENT_BODY.custom)
 	}
 }

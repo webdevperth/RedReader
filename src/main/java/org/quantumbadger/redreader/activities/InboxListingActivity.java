@@ -53,6 +53,7 @@ import org.quantumbadger.redreader.common.RRError;
 import org.quantumbadger.redreader.common.RRThemeAttributes;
 import org.quantumbadger.redreader.common.SharedPrefsWrapper;
 import org.quantumbadger.redreader.common.StringUtils;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.datastream.SeekableInputStream;
 import org.quantumbadger.redreader.common.time.TimeDuration;
@@ -338,6 +339,9 @@ public final class InboxListingActivity extends ViewsBaseActivity {
 													R.layout.no_items_yet,
 													notifications,
 													true);
+
+									((TextView)emptyView.findViewById(R.id.empty_view_text))
+											.setTextColor(ThemeColour.SECONDARY_TEXT.get(context));
 
 									((TextView)emptyView.findViewById(R.id.empty_view_text))
 											.setText(R.string.no_messages_yet);

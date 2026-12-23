@@ -62,6 +62,7 @@ import org.quantumbadger.redreader.common.LinkHandler;
 import org.quantumbadger.redreader.common.PrefsUtility;
 import org.quantumbadger.redreader.common.Priority;
 import org.quantumbadger.redreader.common.RRError;
+import org.quantumbadger.redreader.common.ThemeColour;
 import org.quantumbadger.redreader.common.TimestampBound;
 import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.datastream.SeekableInputStream;
@@ -1029,6 +1030,10 @@ public class PostListingFragment extends RRFragment
 													R.layout.no_items_yet,
 													mRecyclerView,
 													false);
+
+									((TextView)emptyView.findViewById(R.id.empty_view_text))
+											.setTextColor(ThemeColour.SECONDARY_TEXT.get(
+													getContext()));
 
 									((TextView)emptyView.findViewById(R.id.empty_view_text))
 											.setText(emptyViewText);

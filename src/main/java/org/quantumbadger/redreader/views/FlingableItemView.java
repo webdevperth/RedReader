@@ -27,6 +27,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import org.quantumbadger.redreader.R;
 import org.quantumbadger.redreader.common.General;
+import org.quantumbadger.redreader.common.ThemeColour;
 
 public abstract class FlingableItemView extends SwipableItemView {
 
@@ -84,6 +85,10 @@ public abstract class FlingableItemView extends SwipableItemView {
 				= mFlingHintOuter.findViewById(R.id.reddit_post_fling_text_left);
 		mFlingHintRight
 				= mFlingHintOuter.findViewById(R.id.reddit_post_fling_text_right);
+
+		final int hintTextCol = ThemeColour.SWIPE_HINT.get(context);
+		mFlingHintLeft.setTextColor(hintTextCol);
+		mFlingHintRight.setTextColor(hintTextCol);
 
 		mFlingHintLeft.setCompoundDrawablesWithIntrinsicBounds(
 				null,

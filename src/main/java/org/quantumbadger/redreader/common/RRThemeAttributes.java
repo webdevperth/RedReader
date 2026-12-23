@@ -49,38 +49,29 @@ public class RRThemeAttributes {
 	public RRThemeAttributes(final Context context) {
 
 		final TypedArray appearance = context.obtainStyledAttributes(new int[] {
-				R.attr.rrCommentHeaderBoldCol,
-				R.attr.rrCommentHeaderAuthorCol,
-				R.attr.rrPostSubtitleUpvoteCol,
-				R.attr.rrPostSubtitleDownvoteCol,
 				R.attr.rrFlairBackCol,
-				R.attr.rrFlairTextCol,
 				R.attr.rrGoldBackCol,
-				R.attr.rrGoldTextCol,
-				R.attr.rrCommentHeaderCol,
-				R.attr.rrCommentBodyCol,
-				R.attr.rrMainTextCol,
 				androidx.appcompat.R.attr.colorAccent,
-				R.attr.rrCrosspostBackCol,
-				R.attr.rrCrosspostTextCol
+				R.attr.rrCrosspostBackCol
 		});
 
-		rrCommentHeaderBoldCol = appearance.getColor(0, 255);
-		rrCommentHeaderAuthorCol = appearance.getColor(1, 255);
-		rrPostSubtitleUpvoteCol = appearance.getColor(2, 255);
-		rrPostSubtitleDownvoteCol = appearance.getColor(3, 255);
-		rrFlairBackCol = appearance.getColor(4, 0);
-		rrFlairTextCol = appearance.getColor(5, 255);
-		rrGoldBackCol = appearance.getColor(6, 0);
-		rrGoldTextCol = appearance.getColor(7, 255);
-		rrCommentHeaderCol = appearance.getColor(8, 255);
-		rrCommentBodyCol = appearance.getColor(9, 255);
-		rrMainTextCol = appearance.getColor(10, 255);
-		colorAccent = appearance.getColor(11, 255);
-		rrCrosspostBackCol = appearance.getColor(12, 255);
-		rrCrosspostTextCol = appearance.getColor(13, 255);
+		rrFlairBackCol = appearance.getColor(0, 0);
+		rrGoldBackCol = appearance.getColor(1, 0);
+		colorAccent = appearance.getColor(2, 255);
+		rrCrosspostBackCol = appearance.getColor(3, 255);
 
 		appearance.recycle();
+
+		rrCommentHeaderBoldCol = ThemeColour.COMMENT_HEADER_BOLD.get(context);
+		rrCommentHeaderAuthorCol = ThemeColour.COMMENT_USERNAME.get(context);
+		rrPostSubtitleUpvoteCol = ThemeColour.SCORE_UPVOTED.get(context);
+		rrPostSubtitleDownvoteCol = ThemeColour.SCORE_DOWNVOTED.get(context);
+		rrFlairTextCol = ThemeColour.LABEL_FLAIR.get(context);
+		rrGoldTextCol = ThemeColour.LABEL_GOLD.get(context);
+		rrCommentHeaderCol = ThemeColour.COMMENT_HEADER.get(context);
+		rrCommentBodyCol = ThemeColour.COMMENT_BODY.get(context);
+		rrMainTextCol = ThemeColour.MAIN_TEXT.get(context);
+		rrCrosspostTextCol = ThemeColour.LABEL_CROSSPOST.get(context);
 
 		mCommentHeaderItems = PrefsUtility.appearance_comment_header_items();
 
