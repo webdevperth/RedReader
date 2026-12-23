@@ -180,26 +180,27 @@ Use `.\gradlew.bat` in PowerShell and `./gradlew` in Bash.
 
 ## APKs, signing and installing
 
-APKs are written to `build/outputs/apk/<debug|release>/`:
+Gradle writes APKs to `build/outputs/apk/<debug|release>/`:
 
 - `RedReader-debug.apk` is signed with the debug key and ready to install.
 - `RedReader-release-unsigned.apk` can't be installed until it's signed. A phone reports it as
   "package appears to be invalid".
 
 The project has no release signing config. To sign a release APK for personal use with the standard
-Android debug key (its password is publicly known, so never distribute an APK signed with it):
+Android debug key (its password is publicly known, so never distribute an APK signed with it), run this
+from the root of the checkout or worktree that was built. It writes `build\RedReader-Dev.apk`:
 
 ```powershell
 $bt = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0"
 $rel = "build\outputs\apk\release"
-$out = "$rel\RedReader-Dev.apk"
+$out = "build\RedReader-Dev.apk"
 & "$bt\zipalign.exe" -f -P 16 4 "$rel\RedReader-release-unsigned.apk" $out
 & "$bt\apksigner.bat" sign --ks "$env:USERPROFILE\.android\debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android $out
 & "$bt\apksigner.bat" verify --print-certs $out
 if ($LASTEXITCODE -eq 0) { Remove-Item "$rel\RedReader-release-unsigned.apk", "$out.idsig" }
 ```
 
-To install it on a connected phone, run `adb install -r build\outputs\apk\release\RedReader-Dev.apk`.
+To install it on a connected phone, run `adb install -r build\RedReader-Dev.apk`.
 
 - **When a feature is finished and ready to be user tested, build and sign the release APK** without
   being asked, from the committed code, and say where it is. A passing build isn't enough: the unsigned
@@ -207,9 +208,12 @@ To install it on a connected phone, run `adb install -r build\outputs\apk\releas
 - **Always name the signed APK `RedReader-Dev.apk`**, whichever branch or feature it's built from,
   replacing the previous one. Don't add a version, feature or date to the name, and don't leave
   other signed copies in the folder. When handing it over, say which branch and commit it contains.
-- Delete the unsigned APK once the signed one is verified, so `RedReader-Dev.apk` is the only APK in
-  the folder. Gradle creates it again on the next release build.
-- The next release build deletes the signed copy from that folder, so keep it elsewhere if needed.
+- **In a worktree, the signed APK goes in that worktree's own `build\` folder**, not the main
+  checkout's. Give its full path when handing it over, and remember that removing the worktree deletes it.
+- Delete the unsigned APK once the signed one is verified. Gradle creates it again on the next release
+  build.
+- Release builds leave `build\RedReader-Dev.apk` alone, so it's out of date until it's signed again.
+  `gradlew clean` deletes it.
 - "Conflicts with an existing package" means an app with the same ID but a different key is
   installed. Builds from `master` share their ID with the Play Store version, so they hit this.
 - Updates must be signed with the same key. Changing keys means uninstalling, which deletes the
