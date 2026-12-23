@@ -64,6 +64,7 @@ import org.quantumbadger.redreader.common.TorCommon;
 import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.time.TimeDuration;
 import org.quantumbadger.redreader.common.time.TimestampUTC;
+import org.quantumbadger.redreader.fragments.PostAppearanceDialog;
 import org.quantumbadger.redreader.receivers.NewMessageChecker;
 import org.quantumbadger.redreader.reddit.prepared.RedditChangeDataManager;
 
@@ -355,6 +356,16 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 						"Test notification message",
 						context
 				);
+				return true;
+			});
+		}
+
+		final Preference postAppearancePref =
+				findPreference(getString(R.string.pref_appearance_post_appearance_key));
+
+		if(postAppearancePref != null) {
+			postAppearancePref.setOnPreferenceClickListener(preference -> {
+				PostAppearanceDialog.show((BaseActivity)requireActivity());
 				return true;
 			});
 		}

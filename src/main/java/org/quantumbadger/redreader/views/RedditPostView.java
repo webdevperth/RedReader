@@ -20,6 +20,7 @@ package org.quantumbadger.redreader.views;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
+import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
@@ -40,6 +41,7 @@ import org.quantumbadger.redreader.R;
 import org.quantumbadger.redreader.activities.BaseActivity;
 import org.quantumbadger.redreader.common.AndroidCommon;
 import org.quantumbadger.redreader.common.General;
+import org.quantumbadger.redreader.common.PostTitleFonts;
 import org.quantumbadger.redreader.common.PrefsUtility;
 import org.quantumbadger.redreader.common.RRError;
 import org.quantumbadger.redreader.fragments.PostListingFragment;
@@ -310,9 +312,27 @@ public final class RedditPostView extends FlingableItemView
 					R.attr.rrPostTitleReadCol,
 			});
 
-			rrPostTitleCol = attr.getColor(0, 0);
-			rrPostTitleReadCol = attr.getColor(1, 0);
+			final Integer customTitleCol = PrefsUtility.appearance_post_title_colour();
+
+			if(customTitleCol == null) {
+				rrPostTitleCol = attr.getColor(0, 0);
+				rrPostTitleReadCol = attr.getColor(1, 0);
+			} else {
+				rrPostTitleCol = customTitleCol;
+				rrPostTitleReadCol = PrefsUtility.dimPostTitleColour(customTitleCol);
+			}
+
 			attr.recycle();
+		}
+
+		final String titleFont = PrefsUtility.appearance_post_title_font();
+
+		if(titleFont != null) {
+			final Typeface typeface = PostTitleFonts.load(titleFont);
+
+			if(typeface != null) {
+				title.setTypeface(typeface);
+			}
 		}
 
 		mThumbnailSizePrefPixels = (int)(dpScale * PrefsUtility.images_thumbnail_size_dp());

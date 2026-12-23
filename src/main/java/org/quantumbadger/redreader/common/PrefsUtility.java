@@ -23,11 +23,13 @@ import android.app.LocaleManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.LocaleList;
 import android.util.Log;
 import android.view.MenuItem;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -726,6 +728,60 @@ public final class PrefsUtility {
 		}
 
 		return result;
+	}
+
+	/**
+	 * The font to use for titles in post lists, to be passed to
+	 * {@link PostTitleFonts#load}, or null for the default font.
+	 */
+	@Nullable
+	public static String appearance_post_title_font() {
+		return getString(R.string.pref_appearance_post_title_font_key, null);
+	}
+
+	/**
+	 * The colour to use for titles in post lists, or null to use the theme's
+	 * own colour.
+	 */
+	@Nullable
+	@ColorInt
+	public static Integer appearance_post_title_colour() {
+
+		final String value = getString(R.string.pref_appearance_post_title_colour_key, null);
+
+		if(value == null) {
+			return null;
+		}
+
+		try {
+			return Color.parseColor(value);
+		} catch(final IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	public static void set_appearance_post_title(
+			@Nullable final String font,
+			@Nullable @ColorInt final Integer colour) {
+
+		// Setting a preference to null removes it
+		sharedPrefs.edit()
+				.putString(getPrefKey(R.string.pref_appearance_post_title_font_key), font)
+				.putString(
+						getPrefKey(R.string.pref_appearance_post_title_colour_key),
+						colour == null
+								? null
+								: String.format(Locale.US, "#%06X", colour & 0xFFFFFF))
+				.apply();
+	}
+
+	/**
+	 * The colour for the titles of posts which have been read. This is made
+	 * partly transparent, so that it's less prominent on any background.
+	 */
+	@ColorInt
+	public static int dimPostTitleColour(@ColorInt final int colour) {
+		return (colour & 0xFFFFFF) | 0x8C000000;
 	}
 
 	public static int appearance_post_age_units() {
