@@ -15,11 +15,40 @@ This repo is public. Never commit a Reddit client ID, signing key, password or p
     won't be there, so build it from `dev-build` after merging.
   - If it's only for this fork, branch from `dev-build`.
 
-To bring in upstream changes, update `master` first, then merge `master` into `dev-build`. Don't
-rebase `dev-build`, as it's already pushed.
-
 Never open an upstream pull request from `dev-build` or a branch made from it: that would rename the
 published app.
+
+### Upstream remote
+
+`origin` is this fork and `upstream` is the original project. Remotes aren't stored in the repo, so
+add `upstream` once in each new clone, with pushing disabled:
+
+```powershell
+git remote add upstream https://github.com/QuantumBadger/RedReader.git
+git remote set-url --push upstream DISABLED
+```
+
+It's only for fetching. To offer a change to the original project, push a feature branch to `origin`
+and open a pull request from there.
+
+### Updating from upstream
+
+Start with no uncommitted changes. Update `master` first, then merge it into `dev-build`:
+
+```powershell
+git fetch upstream
+git switch master
+git merge --ff-only upstream/master
+git push origin master
+git switch dev-build
+git merge master
+```
+
+- Run these one at a time and stop if one fails.
+- If `--ff-only` fails, `master` has commits of its own. Find out why; don't force it.
+- After resolving any conflicts, check that the "RedReader Dev" changes below are still in place.
+  Then run all the checks and build before pushing `dev-build`.
+- Merge rather than rebase, because `dev-build` is already pushed.
 
 ### What makes it "RedReader Dev"
 
