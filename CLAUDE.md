@@ -10,10 +10,14 @@ This repo is public. Never commit a Reddit client ID, signing key, password or p
 - **`dev-build`** is this fork's long-lived build branch for local development. Build and install the
   app from here. It holds this file, the "RedReader Dev" changes and every feature in use.
 - **`master`** is a clean copy of the original project. Never commit to it directly.
-- **Feature branches** hold one change each, and are merged into `dev-build` to build and use them:
-  - If the change might be offered upstream, branch from `master`. This file and the Dev app ID
-    won't be there, so build it from `dev-build` after merging.
-  - If it's only for this fork, branch from `dev-build`.
+- **Feature branches** hold one change each, and are merged into `dev-build` if they're worth keeping.
+  Most are local experiments, not meant for upstream.
+  - **Default:** when asked to create a branch without a stated base, create it from `dev-build`,
+    whichever branch is checked out: `git switch -c <name> dev-build`.
+  - Use `master` as the base only when the user says the change is for upstream, or names `master`.
+    This file and the Dev app ID won't be there, so build it from `dev-build` after merging.
+  - To offer a `dev-build` feature upstream later, create a new branch from `master` and cherry-pick
+    only that feature's commits onto it. Keeping each feature in its own commits makes this easy.
 
 Never open an upstream pull request from `dev-build` or a branch made from it: that would rename the
 published app.
