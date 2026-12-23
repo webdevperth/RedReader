@@ -163,12 +163,16 @@ $out = "$rel\RedReader-Dev.apk"
 & "$bt\zipalign.exe" -f -P 16 4 "$rel\RedReader-release-unsigned.apk" $out
 & "$bt\apksigner.bat" sign --ks "$env:USERPROFILE\.android\debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android $out
 & "$bt\apksigner.bat" verify --print-certs $out
-adb install -r $out
+if ($LASTEXITCODE -eq 0) { Remove-Item "$rel\RedReader-release-unsigned.apk", "$out.idsig" }
 ```
+
+To install it on a connected phone, run `adb install -r build\outputs\apk\release\RedReader-Dev.apk`.
 
 - **Always name the signed APK `RedReader-Dev.apk`**, whichever branch or feature it's built from,
   replacing the previous one. Don't add a version, feature or date to the name, and don't leave
   other signed copies in the folder. When handing it over, say which branch and commit it contains.
+- Delete the unsigned APK once the signed one is verified, so `RedReader-Dev.apk` is the only APK in
+  the folder. Gradle creates it again on the next release build.
 - The next release build deletes the signed copy from that folder, so keep it elsewhere if needed.
 - "Conflicts with an existing package" means an app with the same ID but a different key is
   installed. Builds from `master` share their ID with the Play Store version, so they hit this.
