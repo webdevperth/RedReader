@@ -201,6 +201,9 @@ if ($LASTEXITCODE -eq 0) { Remove-Item "$rel\RedReader-release-unsigned.apk", "$
 
 To install it on a connected phone, run `adb install -r build\outputs\apk\release\RedReader-Dev.apk`.
 
+- **When a feature is finished and ready to be user tested, build and sign the release APK** without
+  being asked, from the committed code, and say where it is. A passing build isn't enough: the unsigned
+  APK can't be installed.
 - **Always name the signed APK `RedReader-Dev.apk`**, whichever branch or feature it's built from,
   replacing the previous one. Don't add a version, feature or date to the name, and don't leave
   other signed copies in the folder. When handing it over, say which branch and commit it contains.
