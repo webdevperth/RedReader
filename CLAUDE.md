@@ -92,6 +92,39 @@ are easier to reach from Windows.
 
 Terminals and apps that were already open don't see environment changes until they restart.
 
+### Emulator
+
+Use Google's standalone emulator for UI checks. It needs hardware acceleration: with Hyper-V on, it
+worked on Windows 10 without turning on the "Windows Hypervisor Platform" feature, so run
+`emulator.exe -accel-check` before changing any Windows features.
+
+Install it once (2.2 GB download), then create the phone:
+
+```powershell
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+& "$sdk\cmdline-tools\latest\bin\android.exe" sdk install emulator "system-images/android-36/google_apis/x86_64"
+'no' | & "$sdk\cmdline-tools\latest\bin\avdmanager.bat" create avd --name redreader_phone --device medium_phone --package '"system-images;android-36;google_apis;x86_64"'
+```
+
+The extra quotes around the `avdmanager` package name are needed, because of the `;`.
+
+Start it, leaving out `-no-window` to see the screen:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd redreader_phone -no-window -no-audio -no-boot-anim
+```
+
+- It keeps running until stopped, so run it in the background. It's ready when
+  `adb shell getprop sys.boot_completed` prints `1`.
+- Stop it after use with `adb -e emu kill`, to free its RAM.
+- On first launch the app shows the Reddit User Agreement. Settings can be tested after choosing
+  **Decline**. Don't accept it on the user's behalf.
+- `SettingsActivity` isn't exported, so `adb` can't open it directly. Go through the app's menu.
+- `connectedDebugAndroidTest` takes about 2.5 minutes, and uninstalls the app when it finishes.
+  Without a client ID, three tests failed on `redreader_phone`: `basicUITest` (it expects the name
+  "RedReader", not "RedReader Dev"), `mainActivity_twoPane_backRestoresMenu` (no posts appeared) and
+  `uITestReadSelfPost` (it couldn't find the custom subreddit box).
+
 ### Reddit client ID
 
 The app builds without one, but can't log in or load anything from Reddit. Typical errors are
