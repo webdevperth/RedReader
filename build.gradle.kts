@@ -78,7 +78,8 @@ android {
 	namespace = "org.quantumbadger.redreader"
 
 	defaultConfig {
-		applicationId = "org.quantumbadger.redreader"
+		// Different from the published app, so that both can be installed at once
+		applicationId = "org.quantumbadger.redreader.dev"
 		minSdk = libs.versions.sdk.min.get().toInt()
 		targetSdk = libs.versions.sdk.target.get().toInt()
 		versionCode = 119
