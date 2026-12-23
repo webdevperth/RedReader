@@ -1,0 +1,196 @@
+# RedReader
+
+Unofficial open source Android client for Reddit (GPLv3), in Java and Kotlin, built with Gradle.
+This is a fork of [QuantumBadger/RedReader](https://github.com/QuantumBadger/RedReader).
+
+This repo is public. Never commit a Reddit client ID, signing key, password or personal detail.
+
+## Branches
+
+- `master` follows the original project. Start any change meant for upstream from here.
+- `feat-dev-build` makes the app installable next to the Play Store version, as "RedReader Dev":
+  - `applicationId` is `org.quantumbadger.redreader.dev` (`build.gradle.kts`).
+  - `app_name` is "RedReader Dev" (`strings.xml`).
+  - The cache provider authority follows the app ID (`AndroidManifest.xml`,
+    `CacheContentProvider.java`). Authorities must be unique per device, so don't hard-code it.
+  - The code `namespace` and Java packages are still `org.quantumbadger.redreader`.
+
+Never include the `feat-dev-build` commits in an upstream pull request: they would rename the
+published app.
+
+## Setup (Windows)
+
+Develop on Windows rather than WSL. Everything runs through Gradle, and emulators and USB devices
+are easier to reach from Windows.
+
+1. **JDK 21**, the version CI uses. (The code itself targets Java 11.)
+2. **Android SDK**, normally at `%LOCALAPPDATA%\Android\Sdk`, with `platforms/android-36`,
+   `build-tools/36.0.0`, `platform-tools` and `cmdline-tools`. Android Studio is not needed.
+3. **NDK**, at the version set by `ndk` in `gradle/libs.versions.toml` (about 2.2 GB unpacked):
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\android.exe" sdk install "ndk/27.3.13750724"
+   ```
+
+   Don't use `sdkmanager "ndk;<version>"` on Windows. It splits the name at the `;`, installs
+   nothing, and still exits 0.
+4. **SDK location:** set `ANDROID_HOME` for your user, or create `local.properties` (gitignored) in
+   the repo root:
+
+   ```properties
+   sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
+   ```
+5. **Optional:** add the SDK's `platform-tools` to PATH for `adb`. To use `just`, run
+   `winget install Casey.Just` and add `C:\Program Files\Git\bin` to the end of PATH, because
+   `just` runs recipes with `sh`.
+
+Terminals and apps that were already open don't see environment changes until they restart.
+
+### Reddit client ID
+
+The app builds without one, but can't log in or load anything from Reddit. Typical errors are
+"Reddit authentication failure" and "Invalid or missing client_id parameter".
+
+**Find the ID of an existing app:**
+
+1. Log in to the Reddit account that created the app and open https://old.reddit.com/prefs/apps.
+2. Find the app under "developed applications". Apps under "authorized applications" belong to
+   other people and don't show a usable ID.
+3. The client ID is the random string directly under the app's name and type. It has no label. If
+   it isn't visible, click **edit**. A value labelled **secret** is not the client ID: never use or
+   share it.
+4. Check that the type is **installed app** and the redirect URI is exactly
+   `redreader://rr_oauth_redir`. If the URI is wrong, correct it and click **update app**. If the
+   type is "web app" or "script", login is likely to fail, so register a new app.
+
+**Register a new app:** on the same page, click the button to create an app. Enter any name, choose
+**installed app**, set the redirect URI to `redreader://rr_oauth_redir`, save, then find the ID as
+above. Reddit may require approval before it lets an account create one.
+
+**Add the ID to RedReader**, in one of two ways:
+
+- **In the app (simplest):** open the menu (⋮), go to Settings > Network > Reddit client ID
+  override, paste the ID, then add the account. No rebuild or restart is needed.
+- **At build time:** copy `src/main/assets/reddit_auth.placeholder.txt` to `reddit_auth.txt` in the
+  same folder, replace `your ID here` with the ID, keeping the quotes, and rebuild. Those must be
+  the only double quotes in the file. It's gitignored. The ID ends up inside the APK, so don't
+  share an APK built this way.
+
+The in-app setting takes priority over the built-in ID. Changing the ID means existing accounts have
+to log in again.
+
+## Commands
+
+Use `.\gradlew.bat` in PowerShell and `./gradlew` in Bash.
+
+| Task | Command |
+|---|---|
+| Debug APK | `.\gradlew.bat assembleDebug` |
+| Release APK (unsigned) | `.\gradlew.bat assembleRelease` |
+| All checks, before every commit | `.\gradlew.bat pmd checkstyle lint test --parallel --continue` |
+| Same checks through `just` | `just precommit` |
+| One test class | `.\gradlew.bat testDebugUnitTest --tests "org.quantumbadger.redreader.test.general.StringUtilsTest"` |
+| UI tests (needs a device or emulator) | `.\gradlew.bat connectedDebugAndroidTest` |
+
+- Pass several tasks to one Gradle command. Don't run two Gradle builds in this checkout at once.
+- A cold build with all checks takes about 6 minutes; later runs are much faster.
+- The Gradle daemon is off, and the build may use up to 8 GB of heap (`gradle.properties`).
+- About 86 Java deprecation warnings are normal. Lint warnings are not: they fail the build.
+- CI (`.github/workflows/build.yml`) runs the release and debug builds plus all four checks. It
+  doesn't run the UI tests.
+
+## APKs, signing and installing
+
+APKs are written to `build/outputs/apk/<debug|release>/`:
+
+- `RedReader-debug.apk` is signed with the debug key and ready to install.
+- `RedReader-release-unsigned.apk` can't be installed until it's signed. A phone reports it as
+  "package appears to be invalid".
+
+The project has no release signing config. To sign a release APK for personal use with the standard
+Android debug key (its password is publicly known, so never distribute an APK signed with it):
+
+```powershell
+$bt = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0"
+$rel = "build\outputs\apk\release"
+$out = "$rel\RedReader-Dev-release-debugsigned.apk"
+& "$bt\zipalign.exe" -f -P 16 4 "$rel\RedReader-release-unsigned.apk" $out
+& "$bt\apksigner.bat" sign --ks "$env:USERPROFILE\.android\debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android $out
+& "$bt\apksigner.bat" verify --print-certs $out
+adb install -r $out
+```
+
+- The next release build deletes the signed copy from that folder, so keep it elsewhere if needed.
+- "Conflicts with an existing package" means an app with the same ID but a different key is
+  installed. Builds from `master` share their ID with the Play Store version, so they hit this.
+- Updates must be signed with the same key. Changing keys means uninstalling, which deletes the
+  app's accounts and settings.
+- Settings > Backup/Restore in the app covers preferences only, not accounts.
+
+## Code layout
+
+App code is in `src/main/java/org/quantumbadger/redreader/` (Java and Kotlin together):
+
+| Path | Contents |
+|---|---|
+| `RedReader.kt` | `Application` class: startup and background jobs |
+| `activities/`, `fragments/`, `views/`, `adapters/`, `viewholders/` | View-based UI, which is most of the app |
+| `compose/` | Newer Jetpack Compose UI (albums, reporting) and its theme and preferences |
+| `reddit/` | Reddit API, OAuth (`api/RedditOAuth.kt`), models, URL parsing, prepared posts and comments |
+| `cache/`, `http/`, `io/` | Download cache, OkHttp backend, storage helpers |
+| `image/` | Image and video host lookups |
+| `common/` | Shared helpers, including `General.kt`, `LinkHandler.kt`, `PrefsUtility.java` |
+| `settings/` | Settings screens, defined by `src/main/res/xml/prefs_*.xml` |
+| `receivers/` | Alarms, new message checks, announcements |
+
+- `libs/redreader-common` and `libs/redreader-datamodel` are plain JVM modules with no Android code.
+- Unit tests are in `src/test` (JUnit 4, with Robolectric available), UI tests in `src/androidTest`.
+- Dependency and SDK versions all live in `gradle/libs.versions.toml`.
+
+## Conventions
+
+See `CONTRIBUTING.md` for the upstream rules. The checks enforce many of these:
+
+- Indent with tabs. Java lines are at most 100 characters.
+- Every new `.java` and `.kt` file starts with the GPL header in
+  `config/checkstyle/copyright.java.txt`, copied exactly. New XML files need the GPL notice too.
+- In Java, make local variables and parameters `final` where possible. No star or static imports,
+  and always use braces.
+- The strings `FIXME` and `RRDEBUG` fail checkstyle, even in comments.
+- The minimum Android version is 5.0 (API 21), so guard newer APIs with a version check.
+- Match the surrounding style. Upstream may reject reformatting, unrelated refactoring and
+  micro-optimisations.
+- Commit subjects are short descriptions such as "Fixed crash generating a filename from a URL with
+  no path", with no `feat:` or `fix:` prefix.
+
+### Strings
+
+- Add new text only to `src/main/res/values/strings.xml`, at the end under a dated comment. Add a
+  `<!-- Translators: ... -->` comment when the meaning isn't obvious.
+- Don't edit the `values-*` translations (they come from Weblate) or reword existing English text.
+- Mark preference keys and other constants `translatable="false"`.
+
+### Adding a preference
+
+1. Add the key and title to `strings.xml`, and any option lists to `arrays.xml`.
+2. Add the entry to the right `src/main/res/xml/prefs_*.xml` file.
+3. Add a getter to `PrefsUtility.java`.
+4. If its summary should show the current value, register it in `SettingsFragment.java`.
+5. If a change needs a restart or refresh, add it to the matching method in `PrefsUtility.java`,
+   such as `isRestartRequired`.
+
+"Navigation bar opacity" (commit `3a1ab4f3`) is a good example to follow.
+
+### Changelog
+
+For a user-visible change, add a line to the top entry of both `src/main/assets/changelog.txt` and
+`src/main/assets/changelog-alpha.txt`. The version there can be ahead of `build.gradle.kts`.
+
+## Line endings on Windows
+
+`.editorconfig` asks for LF, but with `core.autocrlf=true` the working copy has CRLF, including
+`gradlew` and the `.sh` files. Git still commits LF. It only causes trouble if those scripts are run
+from WSL or a Linux container using this checkout.
+
+`config/scripts/build_alpha.sh` is the upstream maintainer's release script. Don't run it: it runs
+`git reset --hard` and `git clean -xdf`, then uploads the result.
