@@ -60,7 +60,8 @@ public final class FeatureFlagHandler {
 		DEFAULT_PREF_CUSTOM_TABS("defaultPrefCustomTabs"),
 		CROSSPOST_ORIGIN_MENU_ITEM("crosspostOriginMenuItem"),
 		MAIN_MENU_RANDOM_REMOVED("mainMenuRandomRemoved"),
-		POST_SUBTITLE_LOCKED_TAG("postSubtitleLockedTag");
+		POST_SUBTITLE_LOCKED_TAG("postSubtitleLockedTag"),
+		SEPARATE_THEME_COLOURS("separateThemeColours");
 
 		@NonNull private final String id;
 
@@ -111,6 +112,35 @@ public final class FeatureFlagHandler {
 		// in the last version, or if this is a fresh install of the app.
 
 		General.getSharedPrefs(context).performActionWithWriteLock(prefs -> {
+
+			if(getAndSetFeatureFlag(prefs, FeatureFlag.SEPARATE_THEME_COLOURS)
+					== FeatureFlagStatus.UPGRADE_NEEDED) {
+
+				Log.i(TAG, "Upgrading, move custom colours to the current theme");
+
+				final String theme = getString(
+						R.string.pref_appearance_theme_key,
+						"red",
+						context,
+						prefs);
+
+				for(final int id : new int[] {
+						R.string.pref_appearance_post_title_colour_key,
+						R.string.pref_appearance_comment_text_colour_key}) {
+
+					final String oldKey = context.getString(id);
+					final String colour = prefs.getString(oldKey, null);
+
+					if(colour != null) {
+						prefs.edit()
+								.putString(
+										PrefsUtility.getThemeColourKey(oldKey, theme),
+										colour)
+								.remove(oldKey)
+								.apply();
+					}
+				}
+			}
 
 			if(getAndSetFeatureFlag(prefs, FeatureFlag.COMMENT_HEADER_SUBREDDIT_FEATURE)
 					== FeatureFlagStatus.UPGRADE_NEEDED) {

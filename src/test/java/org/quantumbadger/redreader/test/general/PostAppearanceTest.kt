@@ -28,11 +28,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.quantumbadger.redreader.common.FeatureFlagHandler
 import org.quantumbadger.redreader.common.FontFileInspector
 import org.quantumbadger.redreader.common.General
 import org.quantumbadger.redreader.common.HslColour
 import org.quantumbadger.redreader.common.PostTitleFonts
 import org.quantumbadger.redreader.common.PrefsUtility
+import org.quantumbadger.redreader.settings.types.AppearanceTheme
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -45,6 +47,8 @@ class PostAppearanceTest {
 
 	@get:Rule
 	val folder = TemporaryFolder()
+
+	private val prefs get() = General.getSharedPrefs(RuntimeEnvironment.getApplication())
 
 	@Before
 	fun setUp() {
@@ -63,7 +67,7 @@ class PostAppearanceTest {
 		}
 
 		// The preferences are shared between tests
-		PrefsUtility.set_appearance_post_title(null, null)
+		prefs.allClone.keys.forEach { prefs.edit().putString(it, null).apply() }
 	}
 
 	private fun selectNames(vararg names: String) =
@@ -208,33 +212,73 @@ class PostAppearanceTest {
 		assertTrue(Color.alpha(dimmed) in 0x60..0xB0)
 	}
 
+	private fun setTheme(theme: String) = prefs.edit()
+		.putString("pref_appearance_theme", theme)
+		.apply()
+
 	@Test
-	fun commentColourIsSavedSeparately() {
-		PrefsUtility.set_appearance_comment_text_colour(null)
+	fun coloursAreSavedAndReset() {
+		assertNull(PrefsUtility.appearance_post_title_colour())
 		assertNull(PrefsUtility.appearance_comment_text_colour())
 
+		PrefsUtility.set_appearance_post_title_colour(0xFF00A0FF.toInt())
 		PrefsUtility.set_appearance_comment_text_colour(0xFF0A0B0C.toInt())
 
+		assertEquals(0xFF00A0FF.toInt(), PrefsUtility.appearance_post_title_colour())
 		assertEquals(0xFF0A0B0C.toInt(), PrefsUtility.appearance_comment_text_colour())
-		assertNull(PrefsUtility.appearance_post_title_colour())
 
-		PrefsUtility.set_appearance_comment_text_colour(null)
-		assertNull(PrefsUtility.appearance_comment_text_colour())
+		PrefsUtility.set_appearance_post_title_colour(null)
+
+		assertNull(PrefsUtility.appearance_post_title_colour())
+		assertEquals(0xFF0A0B0C.toInt(), PrefsUtility.appearance_comment_text_colour())
 	}
 
 	@Test
-	fun preferencesAreSavedAndReset() {
-		assertNull(PrefsUtility.appearance_post_title_font())
+	fun eachThemeHasItsOwnColours() {
+		val themes = AppearanceTheme.entries
+		fun colour(theme: AppearanceTheme) = Color.rgb(1, 2, theme.ordinal)
+
+		themes.forEach {
+			setTheme(it.stringValue)
+			assertNull(PrefsUtility.appearance_post_title_colour())
+			assertNull(PrefsUtility.appearance_comment_text_colour())
+			PrefsUtility.set_appearance_post_title_colour(colour(it))
+			PrefsUtility.set_appearance_comment_text_colour(colour(it))
+		}
+
+		// Resetting one theme leaves the others alone
+		setTheme("night")
+		PrefsUtility.set_appearance_post_title_colour(null)
+		PrefsUtility.set_appearance_comment_text_colour(null)
+
+		themes.forEach {
+			setTheme(it.stringValue)
+			val expected = if (it == AppearanceTheme.NIGHT) null else colour(it)
+			assertEquals(expected, PrefsUtility.appearance_post_title_colour())
+			assertEquals(expected, PrefsUtility.appearance_comment_text_colour())
+		}
+	}
+
+	@Test
+	fun existingColoursMoveToCurrentThemeOnce() {
+		setTheme("night")
+		prefs.edit()
+			.putString("pref_appearance_post_title_colour", "#112233")
+			.putString("pref_appearance_comment_text_colour", "#445566")
+			.apply()
+
+		repeat(2) {
+			FeatureFlagHandler.handleUpgrade(RuntimeEnvironment.getApplication())
+
+			assertEquals(0xFF112233.toInt(), PrefsUtility.appearance_post_title_colour())
+			assertEquals(0xFF445566.toInt(), PrefsUtility.appearance_comment_text_colour())
+			assertFalse(prefs.contains("pref_appearance_post_title_colour"))
+			assertFalse(prefs.contains("pref_appearance_comment_text_colour"))
+		}
+
+		setTheme("red")
+		FeatureFlagHandler.handleUpgrade(RuntimeEnvironment.getApplication())
 		assertNull(PrefsUtility.appearance_post_title_colour())
-
-		PrefsUtility.set_appearance_post_title("bundled:vera_mono", 0xFF00A0FF.toInt())
-
-		assertEquals("bundled:vera_mono", PrefsUtility.appearance_post_title_font())
-		assertEquals(0xFF00A0FF.toInt(), PrefsUtility.appearance_post_title_colour())
-
-		PrefsUtility.set_appearance_post_title(null, null)
-
-		assertNull(PrefsUtility.appearance_post_title_font())
-		assertNull(PrefsUtility.appearance_post_title_colour())
+		assertNull(PrefsUtility.appearance_comment_text_colour())
 	}
 }

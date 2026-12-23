@@ -33,9 +33,19 @@ import org.quantumbadger.redreader.settings.types.AppearanceTheme
  */
 class UserThemeColours(context: Context) {
 
+	private val theme = PrefsUtility.appearance_theme()
+
+	/** The translated name of the theme. */
+	val themeName: String = context.resources.run {
+		val index = getStringArray(R.array.pref_appearance_theme_return)
+			.indexOf(theme.stringValue)
+
+		getStringArray(R.array.pref_appearance_theme)[index]
+	}
+
 	private val themedContext = ContextThemeWrapper(
 		context,
-		when (PrefsUtility.appearance_theme()) {
+		when (theme) {
 			AppearanceTheme.NIGHT -> R.style.RR_Dark
 			AppearanceTheme.NIGHT_LOWCONTRAST -> R.style.RR_Dark_LowContrast
 			AppearanceTheme.ULTRABLACK -> R.style.RR_Dark_UltraBlack

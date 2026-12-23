@@ -49,11 +49,13 @@ import org.quantumbadger.redreader.compose.theme.LocalComposeTheme
 import org.quantumbadger.redreader.compose.theme.StyledText
 
 /**
- * A dialog for changing how something looks, with Reset, Cancel, and OK buttons.
+ * A dialog for changing how something looks in the current theme, with Reset,
+ * Cancel, and OK buttons.
  */
 @Composable
 fun AppearanceDialogLayout(
 	title: String,
+	themeName: String,
 	onReset: () -> Unit,
 	onCancel: () -> Unit,
 	onOk: () -> Unit,
@@ -81,6 +83,11 @@ fun AppearanceDialogLayout(
 					modifier = Modifier
 						.padding(horizontal = 24.dp)
 						.semantics { heading() }
+				)
+
+				theme.body.StyledText(
+					text = stringResource(R.string.appearance_dialog_theme, themeName),
+					modifier = Modifier.padding(horizontal = 24.dp)
 				)
 
 				Column(

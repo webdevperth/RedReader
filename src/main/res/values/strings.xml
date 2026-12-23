@@ -2003,13 +2003,10 @@
 	<string name="pref_appearance_post_title_colour_key" translatable="false">pref_appearance_post_title_colour</string>
 	<!-- Translators: title of a setting, and of the dialog it opens, for changing the look of the titles in post lists -->
 	<string name="pref_appearance_post_appearance_title">Post appearance</string>
-	<string name="post_appearance_title_font">Post title font</string>
-	<!-- Translators: the option in a list of fonts which uses the normal font -->
-	<string name="post_appearance_font_default">Default</string>
 	<string name="post_appearance_title_colour">Post title colour</string>
-	<!-- Translators: button which goes back to the default font and colour -->
+	<!-- Translators: button which goes back to the default colour -->
 	<string name="post_appearance_reset">Reset</string>
-	<!-- Translators: sample post title, for previewing the chosen font and colour -->
+	<!-- Translators: sample post title, for previewing the chosen colour -->
 	<string name="post_appearance_preview">This is how a post title will look</string>
 	<!-- Translators: sample post title, for previewing how a post that has been read will look -->
 	<string name="post_appearance_preview_read">This is a post you have already read</string>
@@ -2022,4 +2019,6 @@
 	<string name="pref_appearance_comment_text_colour_title">Comment text colour</string>
 	<!-- Translators: sample comment, for previewing the chosen colour -->
 	<string name="comment_text_colour_preview">This is how the text of a comment will look</string>
+	<!-- Translators: shown in a dialog for choosing colours, which only apply in this theme. The placeholder is the name of the theme, such as Night -->
+	<string name="appearance_dialog_theme">Theme: %s</string>
 </resources>

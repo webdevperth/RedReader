@@ -740,48 +740,71 @@ public final class PrefsUtility {
 	}
 
 	/**
-	 * The colour to use for titles in post lists, or null to use the theme's
-	 * own colour.
+	 * The colour to use for titles in post lists in the current theme, or null
+	 * to use the theme's own colour.
 	 */
 	@Nullable
 	@ColorInt
 	public static Integer appearance_post_title_colour() {
-		return getColour(R.string.pref_appearance_post_title_colour_key);
+		return getThemeColour(R.string.pref_appearance_post_title_colour_key);
+	}
+
+	public static void set_appearance_post_title_colour(
+			@Nullable @ColorInt final Integer colour) {
+		setThemeColour(R.string.pref_appearance_post_title_colour_key, colour);
 	}
 
 	/**
-	 * The colour to use for the text of comments, or null to use the theme's
-	 * own colour.
+	 * The colour to use for the text of comments in the current theme, or null
+	 * to use the theme's own colour.
 	 */
 	@Nullable
 	@ColorInt
 	public static Integer appearance_comment_text_colour() {
-		return getColour(R.string.pref_appearance_comment_text_colour_key);
+		return getThemeColour(R.string.pref_appearance_comment_text_colour_key);
 	}
 
 	public static void set_appearance_comment_text_colour(
+			@Nullable @ColorInt final Integer colour) {
+		setThemeColour(R.string.pref_appearance_comment_text_colour_key, colour);
+	}
+
+	/**
+	 * Each theme has its own custom colours, which are stored separately.
+	 *
+	 * @param baseKey The key of the setting, without a theme
+	 * @param theme The value of the theme preference
+	 */
+	@NonNull
+	public static String getThemeColourKey(
+			@NonNull final String baseKey,
+			@NonNull final String theme) {
+		return baseKey + "_" + theme;
+	}
+
+	private static String getCurrentThemeColourKey(@StringRes final int prefKey) {
+		return getThemeColourKey(getPrefKey(prefKey), appearance_theme().getStringValue());
+	}
+
+	private static void setThemeColour(
+			@StringRes final int prefKey,
 			@Nullable @ColorInt final Integer colour) {
 
 		// Setting a preference to null removes it
 		sharedPrefs.edit()
 				.putString(
-						getPrefKey(R.string.pref_appearance_comment_text_colour_key),
-						colourToString(colour))
+						getCurrentThemeColourKey(prefKey),
+						colour == null
+								? null
+								: String.format(Locale.US, "#%06X", colour & 0xFFFFFF))
 				.apply();
 	}
 
 	@Nullable
-	private static String colourToString(@Nullable @ColorInt final Integer colour) {
-		return colour == null
-				? null
-				: String.format(Locale.US, "#%06X", colour & 0xFFFFFF);
-	}
-
-	@Nullable
 	@ColorInt
-	private static Integer getColour(final int prefKey) {
+	private static Integer getThemeColour(@StringRes final int prefKey) {
 
-		final String value = getString(prefKey, null);
+		final String value = sharedPrefs.getString(getCurrentThemeColourKey(prefKey), null);
 
 		if(value == null) {
 			return null;
@@ -792,19 +815,6 @@ public final class PrefsUtility {
 		} catch(final IllegalArgumentException e) {
 			return null;
 		}
-	}
-
-	public static void set_appearance_post_title(
-			@Nullable final String font,
-			@Nullable @ColorInt final Integer colour) {
-
-		// Setting a preference to null removes it
-		sharedPrefs.edit()
-				.putString(getPrefKey(R.string.pref_appearance_post_title_font_key), font)
-				.putString(
-						getPrefKey(R.string.pref_appearance_post_title_colour_key),
-						colourToString(colour))
-				.apply();
 	}
 
 	/**

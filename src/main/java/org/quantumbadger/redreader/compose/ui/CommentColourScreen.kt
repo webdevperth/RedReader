@@ -42,6 +42,7 @@ import org.quantumbadger.redreader.compose.prefs.LocalComposePrefs
  */
 @Composable
 fun CommentColourScreen(
+	themeName: String,
 	@ColorInt initialColour: Int?,
 	themeTextColour: Color,
 	themeBackground: Color,
@@ -54,6 +55,7 @@ fun CommentColourScreen(
 
 	AppearanceDialogLayout(
 		title = stringResource(R.string.pref_appearance_comment_text_colour_title),
+		themeName = themeName,
 		onReset = { colour = null },
 		onCancel = onCancel,
 		onOk = { onSave(colour?.toColorInt()) }
@@ -81,6 +83,7 @@ fun CommentColourScreen(
 private fun PreviewCommentColourScreen() {
 	RRComposeContextTest {
 		CommentColourScreen(
+			themeName = "Red",
 			initialColour = 0xFF1565C0.toInt(),
 			themeTextColour = Color.Black,
 			themeBackground = Color.White,

@@ -19,13 +19,8 @@ package org.quantumbadger.redreader.fragments
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.quantumbadger.redreader.R
-import org.quantumbadger.redreader.common.PostTitleFont
 import org.quantumbadger.redreader.common.PostTitleFonts
 import org.quantumbadger.redreader.common.PrefsUtility
 import org.quantumbadger.redreader.compose.activity.ComposeDialogFragment
@@ -33,7 +28,7 @@ import org.quantumbadger.redreader.compose.ui.PostAppearanceScreen
 import org.quantumbadger.redreader.compose.ui.PostTitleThemeColours
 
 /**
- * Dialog for choosing the font and colour of the titles in post lists.
+ * Dialog for choosing the colour of the titles in post lists.
  */
 class PostAppearanceDialog : ComposeDialogFragment() {
 
@@ -47,30 +42,26 @@ class PostAppearanceDialog : ComposeDialogFragment() {
 	@Composable
 	override fun DialogContent() {
 
-		val fonts by produceState(emptyList<PostTitleFont>()) {
-			value = withContext(Dispatchers.IO) { PostTitleFonts.list() }
+		val typeface = remember {
+			PrefsUtility.appearance_post_title_font()?.let(PostTitleFonts::load)
 		}
-
-		val initialFont = remember { PrefsUtility.appearance_post_title_font() }
 		val initialColour = remember { PrefsUtility.appearance_post_title_colour() }
-		val themeColours = remember {
-			UserThemeColours(baseActivity).let {
-				PostTitleThemeColours(
-					title = it[R.attr.rrPostTitleCol],
-					readTitle = it[R.attr.rrPostTitleReadCol],
-					background = it[R.attr.rrListItemBackgroundCol]
-				)
-			}
-		}
+		val themeColours = remember { UserThemeColours(baseActivity) }
 
 		PostAppearanceScreen(
-			fonts = fonts,
-			initialFontId = initialFont,
+			themeName = themeColours.themeName,
+			typeface = typeface,
 			initialColour = initialColour,
-			themeColours = themeColours,
+			themeColours = remember {
+				PostTitleThemeColours(
+					title = themeColours[R.attr.rrPostTitleCol],
+					readTitle = themeColours[R.attr.rrPostTitleReadCol],
+					background = themeColours[R.attr.rrListItemBackgroundCol]
+				)
+			},
 			onCancel = ::dismiss,
-			onSave = { fontId, colour ->
-				PrefsUtility.set_appearance_post_title(fontId, colour)
+			onSave = { colour ->
+				PrefsUtility.set_appearance_post_title_colour(colour)
 				dismiss()
 			}
 		)

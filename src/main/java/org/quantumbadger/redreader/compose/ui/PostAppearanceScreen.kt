@@ -17,16 +17,10 @@
 
 package org.quantumbadger.redreader.compose.ui
 
+import android.graphics.Typeface
 import androidx.annotation.ColorInt
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -44,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.quantumbadger.redreader.R
 import org.quantumbadger.redreader.common.HslColour
-import org.quantumbadger.redreader.common.PostTitleFont
 import org.quantumbadger.redreader.common.PrefsUtility
 import org.quantumbadger.redreader.compose.ctx.RRComposeContextTest
 import org.quantumbadger.redreader.compose.prefs.LocalComposePrefs
@@ -59,46 +52,33 @@ data class PostTitleThemeColours(
 )
 
 /**
- * @param fonts Empty while the fonts are still loading
- * @param initialFontId Null for the default font
+ * @param typeface The font of post titles, or null for the default font
  * @param initialColour Null for the theme's own colour
  */
 @Composable
 fun PostAppearanceScreen(
-	fonts: List<PostTitleFont>,
-	initialFontId: String?,
+	themeName: String,
+	typeface: Typeface?,
 	@ColorInt initialColour: Int?,
 	themeColours: PostTitleThemeColours,
 	onCancel: () -> Unit,
-	onSave: (fontId: String?, colour: Int?) -> Unit
+	onSave: (colour: Int?) -> Unit
 ) {
-	var fontId by rememberSaveable { mutableStateOf(initialFontId) }
-
 	var colour by rememberSaveable {
 		mutableStateOf(initialColour?.let(HslColour::fromColorInt))
 	}
 
 	AppearanceDialogLayout(
 		title = stringResource(R.string.pref_appearance_post_appearance_title),
-		onReset = {
-			fontId = null
-			colour = null
-		},
+		themeName = themeName,
+		onReset = { colour = null },
 		onCancel = onCancel,
-		onOk = { onSave(fontId, colour?.toColorInt()) }
+		onOk = { onSave(colour?.toColorInt()) }
 	) {
 		TitlePreview(
-			font = fonts.firstOrNull { it.id == fontId },
+			typeface = typeface,
 			colour = colour,
 			themeColours = themeColours
-		)
-
-		Spacer(Modifier.height(16.dp))
-
-		FontDropdown(
-			fonts = fonts,
-			selectedId = fontId,
-			onSelect = { fontId = it }
 		)
 
 		Spacer(Modifier.height(16.dp))
@@ -117,11 +97,11 @@ fun PostAppearanceScreen(
 
 @Composable
 private fun TitlePreview(
-	font: PostTitleFont?,
+	typeface: Typeface?,
 	colour: HslColour?,
 	themeColours: PostTitleThemeColours
 ) {
-	val fontFamily = remember(font) { font?.let { FontFamily(it.typeface) } }
+	val fontFamily = remember(typeface) { typeface?.let { FontFamily(it) } }
 	val fontSize = 14.sp * LocalComposePrefs.current.appearanceFontScalePosts
 
 	AppearancePreviewBox(themeColours.background) {
@@ -144,81 +124,13 @@ private fun TitlePreview(
 	}
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun FontDropdown(
-	fonts: List<PostTitleFont>,
-	selectedId: String?,
-	onSelect: (String?) -> Unit
-) {
-	val menuTheme = LocalComposeTheme.current.dropdownMenu
-
-	var expanded by remember { mutableStateOf(false) }
-
-	val defaultName = stringResource(R.string.post_appearance_font_default)
-
-	ExposedDropdownMenuBox(
-		expanded = expanded,
-		onExpandedChange = { expanded = it }
-	) {
-		OutlinedTextField(
-			value = fonts.firstOrNull { it.id == selectedId }?.name ?: defaultName,
-			onValueChange = {},
-			readOnly = true,
-			singleLine = true,
-			label = { Text(stringResource(R.string.post_appearance_title_font)) },
-			trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-			modifier = Modifier
-				.fillMaxWidth()
-				.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-		)
-
-		ExposedDropdownMenu(
-			expanded = expanded,
-			onDismissRequest = { expanded = false },
-			containerColor = menuTheme.background
-		) {
-			FontMenuItem(name = defaultName, font = null) {
-				onSelect(null)
-				expanded = false
-			}
-
-			fonts.forEach { font ->
-				FontMenuItem(name = font.name, font = font) {
-					onSelect(font.id)
-					expanded = false
-				}
-			}
-		}
-	}
-}
-
-@Composable
-private fun FontMenuItem(
-	name: String,
-	font: PostTitleFont?,
-	onClick: () -> Unit
-) {
-	val fontFamily = remember(font) { font?.let { FontFamily(it.typeface) } }
-
-	DropdownMenuItem(
-		text = {
-			Text(
-				text = name,
-				style = LocalComposeTheme.current.dropdownMenu.text.copy(fontFamily = fontFamily)
-			)
-		},
-		onClick = onClick
-	)
-}
-
 @Composable
 @Preview
 private fun PreviewPostAppearanceScreen() {
 	RRComposeContextTest {
 		PostAppearanceScreen(
-			fonts = emptyList(),
-			initialFontId = null,
+			themeName = "Red",
+			typeface = null,
 			initialColour = 0xFF1565C0.toInt(),
 			themeColours = PostTitleThemeColours(
 				title = Color.Black,
@@ -226,7 +138,7 @@ private fun PreviewPostAppearanceScreen() {
 				background = Color.White
 			),
 			onCancel = {},
-			onSave = { _, _ -> }
+			onSave = {}
 		)
 	}
 }

@@ -44,6 +44,7 @@ class CommentColourDialog : ComposeDialogFragment() {
 		val themeColours = remember { UserThemeColours(baseActivity) }
 
 		CommentColourScreen(
+			themeName = themeColours.themeName,
 			initialColour = initialColour,
 			themeTextColour = themeColours[R.attr.rrCommentBodyCol],
 			themeBackground = themeColours[R.attr.rrListItemBackgroundCol],
