@@ -59,7 +59,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.quantumbadger.redreader.R
-import org.quantumbadger.redreader.common.HsvColour
+import org.quantumbadger.redreader.common.HslColour
 import org.quantumbadger.redreader.common.PostTitleFont
 import org.quantumbadger.redreader.common.PrefsUtility
 import org.quantumbadger.redreader.compose.ctx.RRComposeContextTest
@@ -93,7 +93,7 @@ fun PostAppearanceScreen(
 	var fontId by rememberSaveable { mutableStateOf(initialFontId) }
 
 	var colour by rememberSaveable {
-		mutableStateOf(initialColour?.let(HsvColour::fromColorInt))
+		mutableStateOf(initialColour?.let(HslColour::fromColorInt))
 	}
 
 	Box(
@@ -144,12 +144,19 @@ fun PostAppearanceScreen(
 
 					theme.item.StyledText(stringResource(R.string.post_appearance_title_colour))
 
-					Spacer(Modifier.height(8.dp))
+					val themeColour = HslColour.fromColorInt(themeColours.title.toArgb())
 
 					ColourPicker(
-						colour = colour
-							?: HsvColour.fromColorInt(themeColours.title.toArgb()),
-						onColourChange = { colour = it }
+						colour = colour ?: themeColour,
+						onColourChange = {
+							// The theme's own colour is black or grey, so changing only its hue
+							// would have no visible effect
+							colour = if (colour == null && it.hue != themeColour.hue) {
+								HslColour(it.hue, 1f, 0.5f)
+							} else {
+								it
+							}
+						}
 					)
 				}
 
@@ -184,7 +191,7 @@ fun PostAppearanceScreen(
 @Composable
 private fun TitlePreview(
 	font: PostTitleFont?,
-	colour: HsvColour?,
+	colour: HslColour?,
 	themeColours: PostTitleThemeColours
 ) {
 	val fontFamily = remember(font) { font?.let { FontFamily(it.typeface) } }

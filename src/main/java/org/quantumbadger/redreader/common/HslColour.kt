@@ -17,9 +17,9 @@
 
 package org.quantumbadger.redreader.common
 
-import android.graphics.Color
 import android.os.Parcelable
 import androidx.annotation.ColorInt
+import androidx.core.graphics.ColorUtils
 import kotlinx.parcelize.Parcelize
 
 /**
@@ -28,35 +28,23 @@ import kotlinx.parcelize.Parcelize
  *
  * @param hue From 0 to 360
  * @param saturation From 0 to 1
- * @param value From 0 to 1
+ * @param lightness From 0 (black) to 1 (white)
  */
 @Parcelize
-data class HsvColour(
+data class HslColour(
 	val hue: Float,
 	val saturation: Float,
-	val value: Float
+	val lightness: Float
 ) : Parcelable {
 
 	@ColorInt
-	fun toColorInt() = Color.HSVToColor(floatArrayOf(hue, saturation, value))
-
-	/**
-	 * Changes the hue. Greys have no visible hue, so they're replaced with the
-	 * pure colour: otherwise, the change would appear to do nothing.
-	 */
-	fun withHue(newHue: Float) = if (saturation < MIN_VISIBLE || value < MIN_VISIBLE) {
-		HsvColour(newHue, 1f, 1f)
-	} else {
-		copy(hue = newHue)
-	}
+	fun toColorInt() = ColorUtils.HSLToColor(floatArrayOf(hue, saturation, lightness))
 
 	companion object {
-		private const val MIN_VISIBLE = 0.1f
-
-		fun fromColorInt(@ColorInt colour: Int): HsvColour {
-			val hsv = FloatArray(3)
-			Color.colorToHSV(colour, hsv)
-			return HsvColour(hsv[0], hsv[1], hsv[2])
+		fun fromColorInt(@ColorInt colour: Int): HslColour {
+			val hsl = FloatArray(3)
+			ColorUtils.colorToHSL(colour, hsl)
+			return HslColour(hsl[0], hsl[1], hsl[2])
 		}
 	}
 }

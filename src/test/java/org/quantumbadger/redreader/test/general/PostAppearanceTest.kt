@@ -30,7 +30,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.quantumbadger.redreader.common.FontFileInspector
 import org.quantumbadger.redreader.common.General
-import org.quantumbadger.redreader.common.HsvColour
+import org.quantumbadger.redreader.common.HslColour
 import org.quantumbadger.redreader.common.PostTitleFonts
 import org.quantumbadger.redreader.common.PrefsUtility
 import org.robolectric.RobolectricTestRunner
@@ -182,19 +182,22 @@ class PostAppearanceTest {
 			for (green in 0..255 step 15) {
 				for (blue in 0..255 step 15) {
 					val colour = Color.rgb(red, green, blue)
-					assertEquals(colour, HsvColour.fromColorInt(colour).toColorInt())
+					assertEquals(colour, HslColour.fromColorInt(colour).toColorInt())
 				}
 			}
 		}
 	}
 
 	@Test
-	fun changingHueOfGreyGivesVisibleColour() {
-		val blue = HsvColour(240f, 1f, 1f)
+	fun hslColoursAreConvertedCorrectly() {
+		for (hue in listOf(0f, 200f, 360f)) {
+			assertEquals(Color.BLACK, HslColour(hue, 1f, 0f).toColorInt())
+			assertEquals(Color.WHITE, HslColour(hue, 1f, 1f).toColorInt())
+		}
 
-		assertEquals(blue, HsvColour.fromColorInt(Color.BLACK).withHue(240f))
-		assertEquals(blue, HsvColour.fromColorInt(Color.WHITE).withHue(240f))
-		assertEquals(HsvColour(240f, 0.5f, 0.7f), HsvColour(10f, 0.5f, 0.7f).withHue(240f))
+		assertEquals(Color.RED, HslColour(0f, 1f, 0.5f).toColorInt())
+		assertEquals(Color.BLUE, HslColour(240f, 1f, 0.5f).toColorInt())
+		assertEquals(Color.RED, HslColour(360f, 1f, 0.5f).toColorInt())
 	}
 
 	@Test

@@ -2013,13 +2013,8 @@
 	<string name="post_appearance_preview">This is how a post title will look</string>
 	<!-- Translators: sample post title, for previewing how a post that has been read will look -->
 	<string name="post_appearance_preview_read">This is a post you have already read</string>
-	<!-- Translators: screen reader description of the area for choosing how light and how intense a colour is -->
-	<string name="colour_picker_shade">Shade</string>
-	<!-- Translators: screen reader description of the rainbow slider for choosing a colour -->
+	<!-- Translators: labels of the three sliders for choosing a colour (hue, saturation, and lightness) -->
 	<string name="colour_picker_hue">Hue</string>
-	<!-- Translators: screen reader actions for adjusting a colour -->
-	<string name="colour_picker_lighter">Lighter</string>
-	<string name="colour_picker_darker">Darker</string>
-	<string name="colour_picker_more_intense">More intense</string>
-	<string name="colour_picker_less_intense">Less intense</string>
+	<string name="colour_picker_saturation">Saturation</string>
+	<string name="colour_picker_lightness">Lightness</string>
 </resources>
