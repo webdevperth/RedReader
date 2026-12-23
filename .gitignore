@@ -77,6 +77,10 @@ build/
 .kotlin
 
 reddit_auth.txt
+
+# Personal instructions for Claude Code, which include a Reddit client ID
+CLAUDE.local.md
+
 /release/**
 /releases/**/**
 /*releases/
