@@ -7,16 +7,29 @@ This repo is public. Never commit a Reddit client ID, signing key, password or p
 
 ## Branches
 
-- `master` follows the original project. Start any change meant for upstream from here.
-- `feat-dev-build` makes the app installable next to the Play Store version, as "RedReader Dev":
-  - `applicationId` is `org.quantumbadger.redreader.dev` (`build.gradle.kts`).
-  - `app_name` is "RedReader Dev" (`strings.xml`).
-  - The cache provider authority follows the app ID (`AndroidManifest.xml`,
-    `CacheContentProvider.java`). Authorities must be unique per device, so don't hard-code it.
-  - The code `namespace` and Java packages are still `org.quantumbadger.redreader`.
+- **`dev-build`** is this fork's long-lived build branch for local development. Build and install the
+  app from here. It holds this file, the "RedReader Dev" changes and every feature in use.
+- **`master`** is a clean copy of the original project. Never commit to it directly.
+- **Feature branches** hold one change each, and are merged into `dev-build` to build and use them:
+  - If the change might be offered upstream, branch from `master`. This file and the Dev app ID
+    won't be there, so build it from `dev-build` after merging.
+  - If it's only for this fork, branch from `dev-build`.
 
-Never include the `feat-dev-build` commits in an upstream pull request: they would rename the
+To bring in upstream changes, update `master` first, then merge `master` into `dev-build`. Don't
+rebase `dev-build`, as it's already pushed.
+
+Never open an upstream pull request from `dev-build` or a branch made from it: that would rename the
 published app.
+
+### What makes it "RedReader Dev"
+
+These changes let it be installed next to the Play Store version:
+
+- `applicationId` is `org.quantumbadger.redreader.dev` (`build.gradle.kts`).
+- `app_name` is "RedReader Dev" (`strings.xml`).
+- The cache provider authority follows the app ID (`AndroidManifest.xml`,
+  `CacheContentProvider.java`). Authorities must be unique per device, so don't hard-code it.
+- The code `namespace` and Java packages are still `org.quantumbadger.redreader`.
 
 ## Setup (Windows)
 
