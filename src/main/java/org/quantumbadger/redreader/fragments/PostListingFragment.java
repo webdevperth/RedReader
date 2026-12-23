@@ -92,6 +92,8 @@ import org.quantumbadger.redreader.reddit.url.PostListingURL;
 import org.quantumbadger.redreader.reddit.url.RedditURLParser;
 import org.quantumbadger.redreader.reddit.url.SearchPostListURL;
 import org.quantumbadger.redreader.reddit.url.SubredditPostListURL;
+import org.quantumbadger.redreader.titlefilter.TitleFilterScope;
+import org.quantumbadger.redreader.titlefilter.TitlePattern;
 import org.quantumbadger.redreader.views.PostListingHeader;
 import org.quantumbadger.redreader.views.RedditPostView;
 import org.quantumbadger.redreader.views.ScrollbarRecyclerViewManager;
@@ -141,6 +143,16 @@ public class PostListingFragment extends RRFragment
 	private final AtomicInteger mPostRefreshCount = new AtomicInteger(0);
 
 	private final HashSet<String> mPostIds = new HashSet<>(200);
+
+	// Every post in the list, including those hidden by the title filter. UI thread only.
+	private final ArrayList<RedditPostListItem> mAllPosts = new ArrayList<>(200);
+
+	// The switch on the Title Filter page that covers this list, if any
+	@Nullable private final TitleFilterScope mTitleFilterScope;
+
+	// Goes up each time the title filters change, so that posts which were checked against
+	// the old filters while they changed can be checked again
+	private final AtomicInteger mTitleFilterGeneration = new AtomicInteger(0);
 
 	private Integer mPreviousFirstVisibleItemPosition;
 
@@ -197,6 +209,8 @@ public class PostListingFragment extends RRFragment
 			// TODO proper error handling
 			throw new RuntimeException("Invalid post listing URL");
 		}
+
+		mTitleFilterScope = TitleFilterScope.forListing(mPostListingURL);
 
 		switch(PrefsUtility.pref_behaviour_post_count()) {
 			case ALL:
@@ -720,6 +734,186 @@ public class PostListingFragment extends RRFragment
 		}
 	}
 
+	/** The title filters for this list, or null if none apply to it. */
+	@Nullable
+	private TitlePattern.TitleMatcher createTitleMatcher() {
+
+		if(mTitleFilterScope == null
+				|| !PrefsUtility.pref_title_filter_scopes().contains(mTitleFilterScope)) {
+			return null;
+		}
+
+		final ArrayList<String> filters = PrefsUtility.pref_title_filters();
+
+		if(filters.isEmpty()) {
+			return null;
+		}
+
+		return TitlePattern.matcher(filters);
+	}
+
+	/**
+	 * Checks every post in the list against the title filters again, and hides or shows them
+	 * in place, so that the list stays where it is scrolled to.
+	 */
+	public void onTitleFiltersChanged() {
+
+		General.checkThisIsUIThread();
+
+		final int generation = mTitleFilterGeneration.incrementAndGet();
+		final ArrayList<RedditPostListItem> posts = new ArrayList<>(mAllPosts);
+
+		// A filter can take up to a moment on each title, so this is kept off the UI thread
+		new Thread(() -> {
+
+			final TitlePattern.TitleMatcher matcher = createTitleMatcher();
+			final boolean[] hidden = new boolean[posts.size()];
+
+			if(matcher != null) {
+				for(int i = 0; i < posts.size(); i++) {
+					hidden[i] = matcher.matches(posts.get(i).getPost().src.getTitle());
+				}
+			}
+
+			AndroidCommon.runOnUiThread(() -> {
+
+				// The filters changed again meanwhile, and will be applied after that
+				if(generation != mTitleFilterGeneration.get()) {
+					return;
+				}
+
+				for(int i = 0; i < posts.size(); i++) {
+					posts.get(i).setHiddenByTitleFilter(hidden[i]);
+					if(hidden[i]) {
+						mPostsNotShown = true;
+					}
+				}
+
+				mPostListingManager.updateHiddenStatus();
+				updateEmptyView();
+
+				// Posts which have come back above the visible ones haven't been scrolled
+				// past, so shouldn't be marked as read when the list is next scrolled.
+				mRecyclerView.post(() -> {
+					final LinearLayoutManager layoutManager
+							= (LinearLayoutManager)mRecyclerView.getLayoutManager();
+					if(layoutManager != null) {
+						final int first = layoutManager.findFirstVisibleItemPosition();
+						if(first != RecyclerView.NO_POSITION) {
+							mMarkReadOnScrollNextPosition = first;
+						}
+					}
+				});
+
+				mPostListingManager.updatePreloadWindow();
+
+				// Hiding posts may leave too few to fill the screen
+				onLoadMoreItemsCheck();
+			});
+
+		}, "TitleFilter").start();
+	}
+
+	private int countVisiblePosts() {
+
+		int result = 0;
+
+		for(final RedditPostListItem post : mAllPosts) {
+			if(!post.isHidden()) {
+				result++;
+			}
+		}
+
+		return result;
+	}
+
+	/** Says that there are no posts, once the whole list has loaded and none are shown. */
+	private void updateEmptyView() {
+
+		General.checkThisIsUIThread();
+
+		final boolean isComplete = mAfter == null || mAfter.equals(mLastAfter);
+
+		if(!isComplete || countVisiblePosts() > 0) {
+			mPostListingManager.hideEmptyView();
+			return;
+		}
+
+		@StringRes final int emptyViewText;
+
+		if(mPostsNotShown) {
+			if(mPostListingURL.pathType() == RedditURLParser.SEARCH_POST_LISTING_URL) {
+				emptyViewText = R.string.no_search_results_hidden;
+			} else {
+				emptyViewText = R.string.no_posts_yet_hidden;
+			}
+		} else {
+			if(mPostListingURL.pathType() == RedditURLParser.SEARCH_POST_LISTING_URL) {
+				emptyViewText = R.string.no_search_results;
+			} else {
+				emptyViewText = R.string.no_posts_yet;
+			}
+		}
+
+		final View emptyView = LayoutInflater.from(getContext()).inflate(
+				R.layout.no_items_yet,
+				mRecyclerView,
+				false);
+
+		((TextView)emptyView.findViewById(R.id.empty_view_text)).setText(emptyViewText);
+
+		mPostListingManager.showEmptyView(emptyView);
+	}
+
+	private void precacheIfEnabled(
+			@NonNull final AppCompatActivity activity,
+			@NonNull final RedditParsedPost parsedPost,
+			@NonNull final RedditPreparedPost preparedPost,
+			final int positionInList,
+			final boolean precacheComments,
+			final boolean precacheImages,
+			@NonNull final PrefsUtility.GifViewMode gifViewMode,
+			@NonNull final PrefsUtility.ImageViewMode imageViewMode,
+			@NonNull final PrefsUtility.VideoViewMode videoViewMode) {
+
+		if(precacheComments) {
+			precacheComments(activity, preparedPost, positionInList);
+		}
+
+		LinkHandler.getImageInfo(
+				activity,
+				parsedPost.getUrl(),
+				new Priority(
+						Constants.Priority.IMAGE_PRECACHE,
+						positionInList),
+				new GetImageInfoListener() {
+
+					@Override
+					public void onFailure(@NonNull final RRError error) {
+					}
+
+					@Override
+					public void onNotAnImage() {
+					}
+
+					@Override
+					public void onSuccess(final ImageInfo info) {
+
+						if(!precacheImages) {
+							return;
+						}
+
+						precacheImage(
+								activity,
+								info,
+								positionInList,
+								gifViewMode,
+								imageViewMode,
+								videoViewMode);
+					}
+				});
+	}
+
 	@NonNull
 	private CacheRequest createPostListingRequest(
 				final UriString url,
@@ -868,6 +1062,11 @@ public class PostListingFragment extends RRFragment
 							final HashSet<SubredditCanonicalId> blockedSubreddits
 									= new HashSet<>(PrefsUtility.pref_blocked_subreddits());
 
+							final int titleFilterGeneration = mTitleFilterGeneration.get();
+
+							@Nullable final TitlePattern.TitleMatcher titleMatcher
+									= createTitleMatcher();
+
 							Log.i(TAG, "Inline previews: "
 									+ (inlinePreviews ? "ON" : "OFF"));
 
@@ -948,52 +1147,38 @@ public class PostListingFragment extends RRFragment
 										continue;
 									}
 
-									if(precacheComments) {
-										precacheComments(activity, preparedPost, positionInList);
+									// Kept, but hidden, so that it can come back in place if
+									// the filters change
+									final boolean hiddenByTitleFilter = titleMatcher != null
+											&& titleMatcher.matches(parsedPost.getTitle());
+
+									if(hiddenByTitleFilter) {
+										mPostsNotShown = true;
+									} else {
+										precacheIfEnabled(
+												activity,
+												parsedPost,
+												preparedPost,
+												positionInList,
+												precacheComments,
+												precacheImages,
+												gifViewMode,
+												imageViewMode,
+												videoViewMode);
 									}
-
-									LinkHandler.getImageInfo(
-											activity,
-											parsedPost.getUrl(),
-											new Priority(
-													Constants.Priority.IMAGE_PRECACHE,
-													positionInList),
-											new GetImageInfoListener() {
-
-												@Override
-												public void onFailure(
-														@NonNull final RRError error) {
-												}
-
-												@Override
-												public void onNotAnImage() {
-												}
-
-												@Override
-												public void onSuccess(final ImageInfo info) {
-
-													if(!precacheImages) {
-														return;
-													}
-
-													precacheImage(
-															activity,
-															info,
-															positionInList,
-															gifViewMode,
-															imageViewMode,
-															videoViewMode);
-												}
-											});
 
 									downloadedPosts.add(new RedditPostListItem(
 											preparedPost,
 											PostListingFragment.this,
 											activity,
-											leftHandedMode));
+											leftHandedMode,
+											hiddenByTitleFilter));
 
 									mPostCount++;
-									mPostRefreshCount.decrementAndGet();
+
+									if(!hiddenByTitleFilter) {
+										mPostRefreshCount.decrementAndGet();
+									}
 								} else {
 									mPostsNotShown = true;
 								}
@@ -1002,38 +1187,14 @@ public class PostListingFragment extends RRFragment
 							AndroidCommon.runOnUiThread(() -> {
 
 								mPostListingManager.addPosts(downloadedPosts);
+								mAllPosts.addAll(downloadedPosts);
 								mPostListingManager.setLoadingVisible(false);
 
-								if(mPostCount == 0
-										&& (mAfter == null || mAfter.equals(mLastAfter))) {
-									@StringRes final int emptyViewText;
+								updateEmptyView();
 
-									if(mPostsNotShown) {
-										if(mPostListingURL.pathType()
-												== RedditURLParser.SEARCH_POST_LISTING_URL) {
-											emptyViewText = R.string.no_search_results_hidden;
-										} else {
-											emptyViewText = R.string.no_posts_yet_hidden;
-										}
-									} else {
-										if(mPostListingURL.pathType()
-												== RedditURLParser.SEARCH_POST_LISTING_URL) {
-											emptyViewText = R.string.no_search_results;
-										} else {
-											emptyViewText = R.string.no_posts_yet;
-										}
-									}
-
-									final View emptyView =
-											LayoutInflater.from(getContext()).inflate(
-													R.layout.no_items_yet,
-													mRecyclerView,
-													false);
-
-									((TextView)emptyView.findViewById(R.id.empty_view_text))
-											.setText(emptyViewText);
-
-									mPostListingManager.addViewToItems(emptyView);
+								// The filters changed while these posts were being checked
+								if(titleFilterGeneration != mTitleFilterGeneration.get()) {
+									onTitleFiltersChanged();
 								}
 
 								onPostsAdded();

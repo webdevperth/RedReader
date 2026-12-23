@@ -281,6 +281,13 @@ public class PostListingActivity extends RefreshableActivity
 	}
 
 	@Override
+	protected void onTitleFiltersChanged() {
+		if(fragment != null) {
+			fragment.onTitleFiltersChanged();
+		}
+	}
+
+	@Override
 	public void onPostSelected(final RedditPreparedPost post) {
 		LinkHandler.onLinkClicked(this, post.src.getUrl(), false, post.src.getSrc());
 	}

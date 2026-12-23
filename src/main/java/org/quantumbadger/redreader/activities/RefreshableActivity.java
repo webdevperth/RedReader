@@ -50,6 +50,12 @@ public abstract class RefreshableActivity extends ViewsBaseActivity {
 			final SharedPrefsWrapper prefs,
 			final String key) {
 
+		// Applied in place, rather than by reloading, so that lists keep their scroll position
+		if(PrefsUtility.isTitleFilterKey(this, key)) {
+			onTitleFiltersChanged();
+			return;
+		}
+
 		if(PrefsUtility.isRestartRequired(this, key)) {
 			requestRefresh(RefreshableFragment.RESTART, false);
 			return;
@@ -104,6 +110,9 @@ public abstract class RefreshableActivity extends ViewsBaseActivity {
 			doRefresh(which, force, null);
 		}
 	}
+
+	/** Called on the UI thread when the title filters, or the lists they apply to, change. */
+	protected void onTitleFiltersChanged() {}
 
 	protected abstract void doRefresh(
 			RefreshableFragment which,

@@ -1996,4 +1996,39 @@
 	<string name="pref_appearance_navbar_opacity_title">Navigation bar opacity</string>
 	<!-- Translators: navigation bar opacity option which picks an opacity based on the navigation bar colour -->
 	<string name="pref_appearance_navbar_opacity_option_auto">Automatic</string>
+
+	<!-- 2026-12-23 -->
+	<string name="pref_title_filters_key" translatable="false">pref_title_filters</string>
+	<string name="pref_title_filter_scopes_key" translatable="false">pref_title_filter_scopes</string>
+	<string name="pref_menus_appbar_title_filter_key" translatable="false">pref_menus_appbar_title_filter</string>
+	<!-- Translators: menu item and page title. The page lists words and regexes; posts whose titles match any of them are hidden. -->
+	<string name="options_title_filter">Title Filter</string>
+	<string name="title_filter_add">Add</string>
+	<!-- Translators: heading above the switches that choose which post lists the title filters hide posts from -->
+	<string name="title_filter_scopes_heading">Hide matching posts in</string>
+	<string name="title_filter_scope_front_page">Front Page</string>
+	<string name="title_filter_scope_popular">Popular</string>
+	<string name="title_filter_scope_all">All</string>
+	<string name="title_filter_list_heading">Filters</string>
+	<string name="title_filter_empty_heading">No filters yet</string>
+	<string name="title_filter_empty_message">Posts whose titles contain a filter\'s words are hidden from the lists. Case is ignored. Tap Add to create one.</string>
+	<string name="title_filter_add_title">Add a filter</string>
+	<string name="title_filter_edit_title">Edit filter</string>
+	<string name="title_filter_save">Save</string>
+	<!-- Translators: "*" and "=" are typed by the user, and must not be translated -->
+	<string name="title_filter_explanation">Posts whose titles contain these words are hidden. Case is ignored. * matches any letters, as in bird* or *coin. Start with = to use a regex.</string>
+	<string name="title_filter_hint">Words, or =regex</string>
+	<string name="title_filter_problem_blank">Enter a filter.</string>
+	<string name="title_filter_problem_blank_regex">Enter a regex after the =.</string>
+	<!-- Translators: %1$s is the regex engine's description of the error, in English. %2$d is a position in the filter, counting from 1. -->
+	<string name="title_filter_problem_invalid_regex_at">This isn\'t a valid regex: %1$s, at character %2$d.</string>
+	<string name="title_filter_problem_invalid_regex_described">This isn\'t a valid regex: %1$s.</string>
+	<string name="title_filter_problem_invalid_regex">This isn\'t a valid regex.</string>
+	<string name="title_filter_problem_matches_everything">This would hide almost everything.</string>
+	<string name="title_filter_problem_duplicate">This filter is already in the list.</string>
+	<string name="title_filter_delete_title">Delete this filter?</string>
+	<string name="title_filter_delete_message">Posts hidden by \"%1$s\" will be shown again.</string>
+	<string name="title_filter_delete_description">Delete filter</string>
+	<!-- Translators: shown under a filter whose regex took too long to check a title -->
+	<string name="title_filter_too_slow">Turned off until RedReader restarts, as it was too slow</string>
 </resources>

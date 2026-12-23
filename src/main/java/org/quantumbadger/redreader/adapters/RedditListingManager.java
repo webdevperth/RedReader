@@ -19,6 +19,8 @@ package org.quantumbadger.redreader.adapters;
 
 import android.content.Context;
 import android.view.View;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import org.quantumbadger.redreader.common.General;
 import org.quantumbadger.redreader.views.LoadingSpinnerView;
@@ -41,6 +43,7 @@ public abstract class RedditListingManager {
 	private static final int GROUP_FOOTER_ERRORS = 6;
 
 	private final GroupedRecyclerViewItemFrameLayout mLoadingItem;
+	@Nullable private GroupedRecyclerViewItemFrameLayout mEmptyView;
 	private boolean mWorkaroundDone = false;
 
 	protected RedditListingManager(final Context context) {
@@ -115,6 +118,31 @@ public abstract class RedditListingManager {
 		General.checkThisIsUIThread();
 		mAdapter.appendToGroup(GROUP_ITEMS, new GroupedRecyclerViewItemFrameLayout(view));
 		doWorkaround();
+	}
+
+	/**
+	 * Shows a view after the items, such as a message saying there are none, in place of any
+	 * shown before. Each call needs a new view.
+	 */
+	public void showEmptyView(@NonNull final View view) {
+		General.checkThisIsUIThread();
+		hideEmptyView();
+		mEmptyView = new GroupedRecyclerViewItemFrameLayout(view);
+		mAdapter.appendToGroup(GROUP_ITEMS, mEmptyView);
+		doWorkaround();
+	}
+
+	public void hideEmptyView() {
+		General.checkThisIsUIThread();
+		if(mEmptyView != null) {
+			mAdapter.removeFromGroup(GROUP_ITEMS, mEmptyView);
+			mEmptyView = null;
+		}
+	}
+
+	public boolean isEmptyViewShown() {
+		General.checkThisIsUIThread();
+		return mEmptyView != null;
 	}
 
 	public void addLoadMoreButton(final View view) {

@@ -31,9 +31,18 @@ public class PostListingManager extends RedditListingManager {
 		super(context);
 	}
 
+	/** Adds posts, leaving out of sight those already hidden, such as by the title filter. */
 	public void addPosts(final Collection<RedditPostListItem> posts) {
+
 		addItems(Collections.unmodifiableCollection(posts));
 		mPostCount += posts.size();
+
+		for(final RedditPostListItem post : posts) {
+			if(post.isHidden()) {
+				updateHiddenStatus();
+				break;
+			}
+		}
 	}
 
 	public int getPostCount() {

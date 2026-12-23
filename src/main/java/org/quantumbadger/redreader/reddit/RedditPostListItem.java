@@ -37,16 +37,26 @@ public class RedditPostListItem
 	private final RedditPreparedPost mPost;
 	private final boolean mLeftHandedMode;
 
+	// Kept in the list while hidden, so that it can come back in place if the filter changes
+	private boolean mHiddenByTitleFilter;
+
 	public RedditPostListItem(
 			final RedditPreparedPost post,
 			final PostListingFragment fragment,
 			final BaseActivity activity,
-			final boolean leftHandedMode) {
+			final boolean leftHandedMode,
+			final boolean hiddenByTitleFilter) {
 
 		mFragment = fragment;
 		mActivity = activity;
 		mPost = post;
 		mLeftHandedMode = leftHandedMode;
+		mHiddenByTitleFilter = hiddenByTitleFilter;
+	}
+
+	/** Takes effect when the adapter's hidden status is next updated. */
+	public void setHiddenByTitleFilter(final boolean hidden) {
+		mHiddenByTitleFilter = hidden;
 	}
 
 	@Override
@@ -74,7 +84,7 @@ public class RedditPostListItem
 
 	@Override
 	public boolean isHidden() {
-		return false;
+		return mHiddenByTitleFilter;
 	}
 
 	@Override

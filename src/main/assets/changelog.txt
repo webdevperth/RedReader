@@ -1,4 +1,5 @@
 120/1.28
+Title filter, to hide posts from the front page, Popular and All by words or a regex in their titles
 Option to set the navigation bar opacity
 Fixed issue where post titles are cut off
 Scrolling performance optimization

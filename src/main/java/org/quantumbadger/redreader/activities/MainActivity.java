@@ -588,6 +588,13 @@ public class MainActivity extends RefreshableActivity
 	}
 
 	@Override
+	protected void onTitleFiltersChanged() {
+		if(postListingFragment != null) {
+			postListingFragment.onTitleFiltersChanged();
+		}
+	}
+
+	@Override
 	protected void doRefresh(
 			final RefreshableFragment which,
 			final boolean force,

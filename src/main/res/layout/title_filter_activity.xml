@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ This file is part of RedReader.
+  ~
+  ~ RedReader is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ RedReader is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with RedReader.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+
+<androidx.core.widget.NestedScrollView
+		xmlns:android="http://schemas.android.com/apk/res/android"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent">
+
+	<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingBottom="16dp">
+
+		<TextView
+				android:id="@+id/title_filter_scopes_heading"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:paddingStart="16dp"
+				android:paddingEnd="16dp"
+				android:paddingTop="16dp"
+				android:paddingBottom="4dp"
+				android:text="@string/title_filter_scopes_heading"
+				android:textColor="?rrListHeaderTextCol"
+				android:textSize="16sp"/>
+
+		<!-- A switch for each TitleFilterScope, added in code -->
+		<LinearLayout
+				android:id="@+id/title_filter_scopes"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"/>
+
+		<TextView
+				android:id="@+id/title_filter_list_heading"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:paddingStart="16dp"
+				android:paddingEnd="16dp"
+				android:paddingTop="24dp"
+				android:paddingBottom="4dp"
+				android:text="@string/title_filter_list_heading"
+				android:textColor="?rrListHeaderTextCol"
+				android:textSize="16sp"/>
+
+		<!-- A row for each filter, added in code -->
+		<LinearLayout
+				android:id="@+id/title_filter_rows"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"/>
+
+		<LinearLayout
+				android:id="@+id/title_filter_empty"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:paddingStart="32dp"
+				android:paddingEnd="32dp"
+				android:paddingTop="48dp"
+				android:paddingBottom="32dp"
+				android:visibility="gone">
+
+			<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:gravity="center_horizontal"
+					android:text="@string/title_filter_empty_heading"
+					android:textColor="?android:textColorPrimary"
+					android:textSize="20sp"/>
+
+			<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="16dp"
+					android:gravity="center_horizontal"
+					android:text="@string/title_filter_empty_message"
+					android:textColor="?rrSubTextCol"
+					android:textSize="16sp"/>
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

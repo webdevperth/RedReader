@@ -68,7 +68,9 @@ public final class OptionsMenuUtility {
 		SETTINGS,
 		CLOSE_ALL,
 		REPLY,
-		SEARCH
+		SEARCH,
+		// Ordinals are menu item IDs: add new items at the end
+		TITLE_FILTER
 	}
 
 	public static final int DO_NOT_SHOW = -1;
@@ -78,6 +80,7 @@ public final class OptionsMenuUtility {
 		ACCOUNTS,
 		SETTINGS,
 		CLOSE_ALL,
+		TITLE_FILTER,
 		SUBMIT_POST,
 		SEARCH,
 		SEARCH_COMMENTS,
@@ -155,6 +158,12 @@ public final class OptionsMenuUtility {
 					menu,
 					Option.PAST_POSTS,
 					getOrThrow(appbarItemsPrefs, AppbarItemsPref.PAST),
+					false);
+			add(
+					activity,
+					menu,
+					Option.TITLE_FILTER,
+					getOrThrow(appbarItemsPrefs, AppbarItemsPref.TITLE_FILTER),
 					false);
 			add(
 					activity,
@@ -383,6 +392,12 @@ public final class OptionsMenuUtility {
 			}
 
 			if(postsVisible) {
+				add(
+						activity,
+						menu,
+						Option.TITLE_FILTER,
+						getOrThrow(appbarItemsPrefs, AppbarItemsPref.TITLE_FILTER),
+						false);
 				add(
 						activity,
 						menu,
@@ -747,6 +762,23 @@ public final class OptionsMenuUtility {
 				if(!longText) {
 					refreshPosts.setIcon(R.drawable.ic_refresh_dark);
 				}
+
+				break;
+			}
+			case TITLE_FILTER: {
+				final MenuItem titleFilter = menu.add(
+						Menu.NONE,
+						AppbarItemsPref.TITLE_FILTER.ordinal(),
+						Menu.NONE,
+						R.string.options_title_filter)
+						.setOnMenuItemClickListener(item -> {
+							activity.startActivity(
+									new Intent(activity, TitleFilterActivity.class));
+							return true;
+						});
+
+				titleFilter.setShowAsAction(showAsAction);
+				titleFilter.setIcon(R.drawable.ic_filter_dark);
 
 				break;
 			}

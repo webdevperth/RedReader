@@ -48,12 +48,14 @@ import org.quantumbadger.redreader.reddit.api.RedditPostActions;
 import org.quantumbadger.redreader.reddit.things.InvalidSubredditNameException;
 import org.quantumbadger.redreader.reddit.things.SubredditCanonicalId;
 import org.quantumbadger.redreader.settings.types.AppearanceTheme;
+import org.quantumbadger.redreader.titlefilter.TitleFilterScope;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -1638,6 +1640,10 @@ public final class PrefsUtility {
 						R.string.pref_menus_appbar_past_key,
 						MenuItem.SHOW_AS_ACTION_NEVER),
 				new AppbarItemInfo(
+						OptionsMenuUtility.AppbarItemsPref.TITLE_FILTER,
+						R.string.pref_menus_appbar_title_filter_key,
+						MenuItem.SHOW_AS_ACTION_NEVER),
+				new AppbarItemInfo(
 						OptionsMenuUtility.AppbarItemsPref.SUBMIT_POST,
 						R.string.pref_menus_appbar_submit_post_key,
 						MenuItem.SHOW_AS_ACTION_NEVER),
@@ -1863,6 +1869,63 @@ public final class PrefsUtility {
 		}
 
 		return result;
+	}
+
+	///////////////////////////////
+	// pref_title_filters
+	///////////////////////////////
+
+	public static boolean isTitleFilterKey(final Context context, @Nullable final String key) {
+		return context.getString(R.string.pref_title_filters_key).equals(key)
+				|| context.getString(R.string.pref_title_filter_scopes_key).equals(key);
+	}
+
+	/** The title filters, in the order they were added. */
+	@NonNull
+	public static ArrayList<String> pref_title_filters() {
+		return WritableHashSet.escapedStringToList(getString(R.string.pref_title_filters_key, ""));
+	}
+
+	public static void pref_title_filters_set(@NonNull final List<String> filters) {
+		sharedPrefs.edit()
+				.putString(
+						getPrefKey(R.string.pref_title_filters_key),
+						WritableHashSet.listToEscapedString(filters))
+				.apply();
+	}
+
+	/** The lists the title filters are applied to. */
+	@NonNull
+	public static EnumSet<TitleFilterScope> pref_title_filter_scopes() {
+
+		final Set<String> strings = getStringSet(
+				R.string.pref_title_filter_scopes_key,
+				R.array.pref_title_filter_scopes_default);
+
+		final EnumSet<TitleFilterScope> result = EnumSet.noneOf(TitleFilterScope.class);
+
+		for(final String s : strings) {
+			try {
+				result.add(TitleFilterScope.valueOf(StringUtils.asciiUppercase(s)));
+			} catch(final IllegalArgumentException e) {
+				Log.e("PrefsUtility", "Ignoring unknown title filter scope " + s, e);
+			}
+		}
+
+		return result;
+	}
+
+	public static void pref_title_filter_scopes_set(@NonNull final Set<TitleFilterScope> scopes) {
+
+		final HashSet<String> strings = new HashSet<>();
+
+		for(final TitleFilterScope scope : scopes) {
+			strings.add(StringUtils.asciiLowercase(scope.name()));
+		}
+
+		sharedPrefs.edit()
+				.putStringSet(getPrefKey(R.string.pref_title_filter_scopes_key), strings)
+				.apply();
 	}
 
 	public static boolean pref_accessibility_separate_body_text_lines() {
