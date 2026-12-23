@@ -19,6 +19,7 @@ package org.quantumbadger.redreader.adapters;
 
 import android.content.Context;
 import android.view.View;
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import org.quantumbadger.redreader.common.General;
 import org.quantumbadger.redreader.views.LoadingSpinnerView;
@@ -111,10 +112,25 @@ public abstract class RedditListingManager {
 		doWorkaround();
 	}
 
-	public void addViewToItems(final View view) {
+	/** Returns the item which was added, so that it can be passed to {@link #removeItem}. */
+	public GroupedRecyclerViewAdapter.Item<?> addViewToItems(final View view) {
 		General.checkThisIsUIThread();
-		mAdapter.appendToGroup(GROUP_ITEMS, new GroupedRecyclerViewItemFrameLayout(view));
+		final GroupedRecyclerViewAdapter.Item<?> item
+				= new GroupedRecyclerViewItemFrameLayout(view);
+		mAdapter.appendToGroup(GROUP_ITEMS, item);
 		doWorkaround();
+		return item;
+	}
+
+	public void removeItem(@NonNull final GroupedRecyclerViewAdapter.Item<?> item) {
+		General.checkThisIsUIThread();
+		mAdapter.removeFromGroup(GROUP_ITEMS, item);
+	}
+
+	/** See {@link GroupedRecyclerViewAdapter#getItemPosition}. */
+	public int getPositionOfItem(@NonNull final GroupedRecyclerViewAdapter.Item<?> item) {
+		General.checkThisIsUIThread();
+		return mAdapter.getItemPosition(GROUP_ITEMS, item);
 	}
 
 	public void addLoadMoreButton(final View view) {

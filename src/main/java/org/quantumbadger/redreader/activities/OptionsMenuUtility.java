@@ -58,6 +58,7 @@ public final class OptionsMenuUtility {
 		SORT,
 		REFRESH,
 		PAST,
+		TITLE_FILTERS,
 		SUBMIT_POST,
 		PIN,
 		SUBSCRIBE,
@@ -79,6 +80,7 @@ public final class OptionsMenuUtility {
 		ACCOUNTS,
 		SETTINGS,
 		CLOSE_ALL,
+		TITLE_FILTERS,
 		SUBMIT_POST,
 		SEARCH,
 		SEARCH_COMMENTS,
@@ -157,6 +159,12 @@ public final class OptionsMenuUtility {
 					menu,
 					Option.PAST_POSTS,
 					getOrThrow(appbarItemsPrefs, AppbarItemsPref.PAST),
+					false);
+			add(
+					activity,
+					menu,
+					Option.TITLE_FILTERS,
+					getOrThrow(appbarItemsPrefs, AppbarItemsPref.TITLE_FILTERS),
 					false);
 			add(
 					activity,
@@ -385,6 +393,12 @@ public final class OptionsMenuUtility {
 			}
 
 			if(postsVisible) {
+				add(
+						activity,
+						menu,
+						Option.TITLE_FILTERS,
+						getOrThrow(appbarItemsPrefs, AppbarItemsPref.TITLE_FILTERS),
+						false);
 				add(
 						activity,
 						menu,
@@ -779,6 +793,24 @@ public final class OptionsMenuUtility {
 				if(!longText) {
 					refreshPosts.setIcon(R.drawable.ic_refresh_dark);
 				}
+
+				break;
+			}
+			case TITLE_FILTERS: {
+				final MenuItem titleFilters = menu.add(
+						Menu.NONE,
+						AppbarItemsPref.TITLE_FILTERS.ordinal(),
+						Menu.NONE,
+						R.string.title_filters_title)
+						.setOnMenuItemClickListener(item -> {
+							activity.startActivity(new Intent(
+									activity,
+									TitleFilterActivity.class));
+							return true;
+						});
+
+				titleFilters.setShowAsAction(showAsAction);
+				titleFilters.setIcon(R.drawable.ic_filter_dark);
 
 				break;
 			}

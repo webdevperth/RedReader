@@ -272,6 +272,13 @@ public class PostListingActivity extends RefreshableActivity
 			final boolean force,
 			final Bundle savedInstanceState) {
 
+		if(which == RefreshableFragment.TITLE_FILTERS) {
+			if(fragment != null) {
+				fragment.onTitleFiltersChanged();
+			}
+			return;
+		}
+
 		if(fragment != null) {
 			fragment.cancel();
 		}

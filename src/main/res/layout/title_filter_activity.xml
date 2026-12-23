@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ This file is part of RedReader.
+  ~
+  ~ RedReader is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ RedReader is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with RedReader.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+
+<ScrollView
+		xmlns:android="http://schemas.android.com/apk/res/android"
+		android:id="@+id/title_filter_scrollview"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent">
+
+	<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
+
+		<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:paddingEnd="16dp"
+				android:paddingStart="16dp"
+				android:paddingTop="16dp"
+				android:text="@string/title_filters_apply_to"
+				android:textColor="?attr/colorAccent"
+				android:textSize="14sp"/>
+
+		<LinearLayout
+				android:id="@+id/title_filter_switches"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"/>
+
+		<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:paddingEnd="16dp"
+				android:paddingStart="16dp"
+				android:paddingTop="16dp"
+				android:text="@string/title_filters_heading"
+				android:textColor="?attr/colorAccent"
+				android:textSize="14sp"/>
+
+		<TextView
+				android:id="@+id/title_filter_empty"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:padding="16dp"
+				android:text="@string/title_filters_empty"
+				android:textColor="?android:attr/textColorSecondary"
+				android:textSize="16sp"/>
+
+		<LinearLayout
+				android:id="@+id/title_filter_items"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"/>
+
+	</LinearLayout>
+
+</ScrollView>

@@ -1701,6 +1701,10 @@ public final class PrefsUtility {
 						R.string.pref_menus_appbar_past_key,
 						MenuItem.SHOW_AS_ACTION_NEVER),
 				new AppbarItemInfo(
+						OptionsMenuUtility.AppbarItemsPref.TITLE_FILTERS,
+						R.string.pref_menus_appbar_title_filters_key,
+						MenuItem.SHOW_AS_ACTION_NEVER),
+				new AppbarItemInfo(
 						OptionsMenuUtility.AppbarItemsPref.SUBMIT_POST,
 						R.string.pref_menus_appbar_submit_post_key,
 						MenuItem.SHOW_AS_ACTION_NEVER),
@@ -1868,6 +1872,50 @@ public final class PrefsUtility {
 	public static boolean pref_blocked_subreddits_check(final SubredditCanonicalId subreddit) {
 
 		return pref_blocked_subreddits().contains(subreddit);
+	}
+
+	///////////////////////////////
+	// pref_title_filters
+	///////////////////////////////
+
+	/** The title filters, as typed, in the order they were added. */
+	@NonNull
+	public static List<String> pref_title_filters() {
+		return WritableHashSet.escapedStringToList(
+				getString(R.string.pref_title_filters_key, ""));
+	}
+
+	public static void pref_title_filters_set(@NonNull final List<String> filters) {
+		sharedPrefs.edit()
+				.putString(
+						getPrefKey(R.string.pref_title_filters_key),
+						WritableHashSet.listToEscapedString(filters))
+				.apply();
+	}
+
+	public static boolean pref_title_filters_apply_to(@NonNull final TitleFilterList list) {
+		return getBoolean(list.getPrefKey(), true);
+	}
+
+	public static void pref_title_filters_set_apply_to(
+			@NonNull final TitleFilterList list,
+			final boolean enabled) {
+		setBoolean(list.getPrefKey(), enabled);
+	}
+
+	public static boolean isTitleFilterPref(@NonNull final String key) {
+
+		if(key.equals(getPrefKey(R.string.pref_title_filters_key))) {
+			return true;
+		}
+
+		for(final TitleFilterList list : TitleFilterList.values()) {
+			if(key.equals(getPrefKey(list.getPrefKey()))) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	///////////////////////////////

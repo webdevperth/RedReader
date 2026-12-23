@@ -2053,4 +2053,36 @@
 	<string name="theme_colour_list_details">Account and session list details</string>
 	<!-- Translators: the buttons on the subreddit search page, for going straight to a subreddit, user or URL -->
 	<string name="theme_colour_quick_link_button">Quick link buttons</string>
+
+	<string name="pref_menus_appbar_title_filters_key" translatable="false">pref_menus_appbar_title_filters</string>
+	<string name="pref_title_filters_key" translatable="false">pref_title_filters</string>
+	<string name="pref_title_filters_apply_frontpage_key" translatable="false">pref_title_filters_apply_frontpage</string>
+	<string name="pref_title_filters_apply_popular_key" translatable="false">pref_title_filters_apply_popular</string>
+	<string name="pref_title_filters_apply_all_key" translatable="false">pref_title_filters_apply_all</string>
+	<!-- Translators: menu item, and title of the page it opens, for hiding posts which have certain words in their title -->
+	<string name="title_filters_title">Title Filters</string>
+	<!-- Translators: heading above a switch for each list of posts, such as Front Page and Popular -->
+	<string name="title_filters_apply_to">Apply filters to</string>
+	<string name="title_filters_list_popular">Popular</string>
+	<string name="title_filters_list_all">All</string>
+	<!-- Translators: heading above the list of filters -->
+	<string name="title_filters_heading">Filters</string>
+	<string name="title_filters_empty">No filters yet. Posts whose titles contain a filter\'s words are hidden. Tap Add to create one.</string>
+	<string name="title_filters_add">Add</string>
+	<string name="title_filters_add_title">Add a filter</string>
+	<string name="title_filters_edit_title">Edit filter</string>
+	<!-- Translators: the symbols * and = should be kept, as they have a special meaning in a filter -->
+	<string name="title_filters_explanation">Posts whose titles contain these words are hidden. Case is ignored. * matches any letters, as in bird* or *coin. Start with = to use a regex.</string>
+	<string name="title_filters_hint">Words, or =regex</string>
+	<string name="title_filters_delete">Delete filter</string>
+	<string name="title_filters_delete_title">Delete this filter?</string>
+	<!-- Translators: the placeholder is the text of the filter -->
+	<string name="title_filters_delete_message">Posts hidden by \"%s\" will be shown again.</string>
+	<string name="title_filters_error_blank">Enter a filter.</string>
+	<string name="title_filters_error_blank_regex">Enter a regex after the =.</string>
+	<string name="title_filters_error_invalid_regex">This isn\'t a valid regex.</string>
+	<!-- Translators: the placeholder is the number of the character where the problem is -->
+	<string name="title_filters_error_invalid_regex_position">This isn\'t a valid regex. The problem is at character %d.</string>
+	<string name="title_filters_error_matches_everything">This would hide almost everything.</string>
+	<string name="title_filters_error_duplicate">This filter is already in the list.</string>
 </resources>

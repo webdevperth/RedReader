@@ -36,7 +36,10 @@ public abstract class RefreshableActivity extends ViewsBaseActivity {
 			RefreshableFragment.class);
 
 	public enum RefreshableFragment {
-		MAIN, MAIN_RELAYOUT, POSTS, COMMENTS, RESTART, ALL
+		MAIN, MAIN_RELAYOUT, POSTS, COMMENTS, RESTART, ALL,
+
+		/** Only updates which posts are shown. The list isn't reloaded. */
+		TITLE_FILTERS
 	}
 
 	@Override
@@ -62,6 +65,12 @@ public abstract class RefreshableActivity extends ViewsBaseActivity {
 
 		if(PrefsUtility.isRefreshRequired(this, key)) {
 			requestRefresh(RefreshableFragment.ALL, false);
+			return;
+		}
+
+		if((this instanceof MainActivity || this instanceof PostListingActivity)
+				&& PrefsUtility.isTitleFilterPref(key)) {
+			requestRefresh(RefreshableFragment.TITLE_FILTERS, false);
 			return;
 		}
 

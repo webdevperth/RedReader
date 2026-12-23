@@ -593,6 +593,13 @@ public class MainActivity extends RefreshableActivity
 			final boolean force,
 			final Bundle savedInstanceState) {
 
+		if(which == RefreshableFragment.TITLE_FILTERS) {
+			if(postListingFragment != null) {
+				postListingFragment.onTitleFiltersChanged();
+			}
+			return;
+		}
+
 		if(which == RefreshableFragment.MAIN_RELAYOUT) {
 
 			mainMenuFragment = null;

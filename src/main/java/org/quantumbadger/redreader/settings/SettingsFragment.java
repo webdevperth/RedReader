@@ -229,6 +229,7 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 				R.string.pref_menus_appbar_sort_key,
 				R.string.pref_menus_appbar_refresh_key,
 				R.string.pref_menus_appbar_past_key,
+				R.string.pref_menus_appbar_title_filters_key,
 				R.string.pref_menus_appbar_submit_post_key,
 				R.string.pref_menus_appbar_pin_key,
 				R.string.pref_menus_appbar_block_key,

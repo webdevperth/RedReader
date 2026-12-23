@@ -19,10 +19,12 @@ package org.quantumbadger.redreader.reddit;
 
 import android.view.ViewGroup;
 
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.quantumbadger.redreader.activities.BaseActivity;
 import org.quantumbadger.redreader.adapters.GroupedRecyclerViewAdapter;
+import org.quantumbadger.redreader.common.TitleFilter;
 import org.quantumbadger.redreader.fragments.PostListingFragment;
 import org.quantumbadger.redreader.reddit.prepared.InlinePreviewLoader;
 import org.quantumbadger.redreader.reddit.prepared.RedditPreparedPost;
@@ -36,6 +38,8 @@ public class RedditPostListItem
 
 	private final RedditPreparedPost mPost;
 	private final boolean mLeftHandedMode;
+
+	private boolean mFilteredOut = false;
 
 	public RedditPostListItem(
 			final RedditPreparedPost post,
@@ -74,7 +78,15 @@ public class RedditPostListItem
 
 	@Override
 	public boolean isHidden() {
-		return false;
+		return mFilteredOut;
+	}
+
+	/**
+	 * Hides this post if its title matches the filter, or shows it otherwise. The list needs
+	 * to be told to update its hidden items for this to take effect.
+	 */
+	public void applyTitleFilter(@NonNull final TitleFilter filter) {
+		mFilteredOut = filter.matches(mPost.src.getTitle());
 	}
 
 	@Override

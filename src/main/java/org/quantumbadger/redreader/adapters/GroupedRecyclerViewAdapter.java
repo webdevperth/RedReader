@@ -79,6 +79,14 @@ public class GroupedRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerVie
 		setHasStableIds(true);
 	}
 
+	/**
+	 * The position of the item in the list. If the item is hidden, this is the position it
+	 * would have if it was shown.
+	 */
+	public int getItemPosition(final int groupId, @NonNull final Item<?> item) {
+		return getItemPositionInternal(groupId, item);
+	}
+
 	private int getItemPositionInternal(final int groupId, final Item<?> item) {
 
 		final ArrayList<Item<?>> group = mItems[groupId];
