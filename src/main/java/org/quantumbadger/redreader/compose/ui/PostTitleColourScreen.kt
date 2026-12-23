@@ -41,8 +41,6 @@ import org.quantumbadger.redreader.common.HslColour
 import org.quantumbadger.redreader.common.PrefsUtility
 import org.quantumbadger.redreader.compose.ctx.RRComposeContextTest
 import org.quantumbadger.redreader.compose.prefs.LocalComposePrefs
-import org.quantumbadger.redreader.compose.theme.LocalComposeTheme
-import org.quantumbadger.redreader.compose.theme.StyledText
 
 @Immutable
 data class PostTitleThemeColours(
@@ -56,7 +54,7 @@ data class PostTitleThemeColours(
  * @param initialColour Null for the theme's own colour
  */
 @Composable
-fun PostAppearanceScreen(
+fun PostTitleColourScreen(
 	themeName: String,
 	typeface: Typeface?,
 	@ColorInt initialColour: Int?,
@@ -69,7 +67,7 @@ fun PostAppearanceScreen(
 	}
 
 	AppearanceDialogLayout(
-		title = stringResource(R.string.pref_appearance_post_appearance_title),
+		title = stringResource(R.string.pref_appearance_post_title_colour_title),
 		themeName = themeName,
 		onReset = { colour = null },
 		onCancel = onCancel,
@@ -81,11 +79,7 @@ fun PostAppearanceScreen(
 			themeColours = themeColours
 		)
 
-		Spacer(Modifier.height(16.dp))
-
-		LocalComposeTheme.current.reportFlow.item.StyledText(
-			stringResource(R.string.post_appearance_title_colour)
-		)
+		Spacer(Modifier.height(8.dp))
 
 		TextColourPicker(
 			colour = colour,
@@ -126,9 +120,9 @@ private fun TitlePreview(
 
 @Composable
 @Preview
-private fun PreviewPostAppearanceScreen() {
+private fun PreviewPostTitleColourScreen() {
 	RRComposeContextTest {
-		PostAppearanceScreen(
+		PostTitleColourScreen(
 			themeName = "Red",
 			typeface = null,
 			initialColour = 0xFF1565C0.toInt(),

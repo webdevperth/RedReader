@@ -65,6 +65,7 @@ public final class OptionsMenuUtility {
 		SIDEBAR,
 		ACCOUNTS,
 		THEME,
+		COLOURS,
 		SETTINGS,
 		CLOSE_ALL,
 		REPLY,
@@ -86,6 +87,7 @@ public final class OptionsMenuUtility {
 		REFRESH_COMMENTS,
 		PAST_POSTS,
 		THEMES,
+		COLOURS,
 		PAST_COMMENTS,
 		SUBSCRIBE,
 		SUBSCRIBING,
@@ -455,6 +457,12 @@ public final class OptionsMenuUtility {
 				Option.THEMES,
 				getOrThrow(appbarItemsPrefs, AppbarItemsPref.THEME),
 				false);
+		add(
+				activity,
+				menu,
+				Option.COLOURS,
+				getOrThrow(appbarItemsPrefs, AppbarItemsPref.COLOURS),
+				false);
 
 		// Always show settings if the main menu is visible, to prevent user from being
 		// locked out of them
@@ -710,6 +718,30 @@ public final class OptionsMenuUtility {
 
 				themes.setShowAsAction(showAsAction);
 				themes.setIcon(R.drawable.ic_themes_dark);
+
+				break;
+			}
+			case COLOURS: {
+				final MenuItem colours = menu.add(
+						Menu.NONE,
+						AppbarItemsPref.COLOURS.ordinal(),
+						Menu.NONE,
+						R.string.prefs_category_colours)
+						.setOnMenuItemClickListener(item -> {
+							final Intent intent = new Intent(
+									activity,
+									SettingsActivity.class);
+							intent.putExtra(
+									SettingsActivity.EXTRA_PANEL,
+									SettingsActivity.PANEL_COLOURS);
+							activity.startActivityForResult(
+									intent,
+									1);
+							return true;
+						});
+
+				colours.setShowAsAction(showAsAction);
+				colours.setIcon(R.drawable.ic_colours_dark);
 
 				break;
 			}

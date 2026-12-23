@@ -1764,6 +1764,10 @@ public final class PrefsUtility {
 						R.string.pref_menus_appbar_theme_key,
 						MenuItem.SHOW_AS_ACTION_NEVER),
 				new AppbarItemInfo(
+						OptionsMenuUtility.AppbarItemsPref.COLOURS,
+						R.string.pref_menus_appbar_colours_key,
+						MenuItem.SHOW_AS_ACTION_NEVER),
+				new AppbarItemInfo(
 						OptionsMenuUtility.AppbarItemsPref.SETTINGS,
 						R.string.pref_menus_appbar_settings_key,
 						MenuItem.SHOW_AS_ACTION_NEVER),

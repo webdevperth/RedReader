@@ -1998,12 +1998,10 @@
 	<string name="pref_appearance_navbar_opacity_option_auto">Automatic</string>
 
 	<!-- 2026-12-23 -->
-	<string name="pref_appearance_post_appearance_key" translatable="false">pref_appearance_post_appearance</string>
 	<string name="pref_appearance_post_title_font_key" translatable="false">pref_appearance_post_title_font</string>
 	<string name="pref_appearance_post_title_colour_key" translatable="false">pref_appearance_post_title_colour</string>
-	<!-- Translators: title of a setting, and of the dialog it opens, for changing the look of the titles in post lists -->
-	<string name="pref_appearance_post_appearance_title">Post appearance</string>
-	<string name="post_appearance_title_colour">Post title colour</string>
+	<!-- Translators: title of a setting, and of the dialog it opens, for changing the colour of the titles in post lists -->
+	<string name="pref_appearance_post_title_colour_title">Post title colour</string>
 	<!-- Translators: button which goes back to the default colour -->
 	<string name="post_appearance_reset">Reset</string>
 	<!-- Translators: sample post title, for previewing the chosen colour -->
@@ -2021,4 +2019,9 @@
 	<string name="comment_text_colour_preview">This is how the text of a comment will look</string>
 	<!-- Translators: shown in a dialog for choosing colours, which only apply in this theme. The placeholder is the name of the theme, such as Night -->
 	<string name="appearance_dialog_theme">Theme: %s</string>
+	<string name="pref_menus_appbar_colours_key" translatable="false">pref_menus_appbar_colours</string>
+	<!-- Translators: menu item which opens the settings for changing the colours used by the app -->
+	<string name="prefs_category_colours">Colours</string>
+	<!-- Translators: title of the page for changing the colours of a theme. The placeholder is the name of the theme, such as Night -->
+	<string name="colours_title_with_theme">Colours: %s</string>
 </resources>

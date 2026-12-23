@@ -65,7 +65,8 @@ import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.time.TimeDuration;
 import org.quantumbadger.redreader.common.time.TimestampUTC;
 import org.quantumbadger.redreader.fragments.CommentColourDialog;
-import org.quantumbadger.redreader.fragments.PostAppearanceDialog;
+import org.quantumbadger.redreader.fragments.PostTitleColourDialog;
+import org.quantumbadger.redreader.fragments.UserThemeColours;
 import org.quantumbadger.redreader.receivers.NewMessageChecker;
 import org.quantumbadger.redreader.reddit.prepared.RedditChangeDataManager;
 
@@ -88,7 +89,14 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 		final FragmentActivity activity = getActivity();
 
 		if(activity != null) {
-			activity.setTitle(mTitle);
+			if(SettingsActivity.PANEL_COLOURS.equals(requireArguments().getString("panel"))) {
+				// Each theme has its own colours, so show which one is being changed
+				activity.setTitle(getString(
+						R.string.colours_title_with_theme,
+						new UserThemeColours(activity).getThemeName()));
+			} else {
+				activity.setTitle(mTitle);
+			}
 		}
 	}
 
@@ -222,6 +230,7 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 				R.string.pref_menus_appbar_sidebar_key,
 				R.string.pref_menus_appbar_accounts_key,
 				R.string.pref_menus_appbar_theme_key,
+				R.string.pref_menus_appbar_colours_key,
 				R.string.pref_menus_appbar_settings_key,
 				R.string.pref_menus_appbar_close_all_key,
 				R.string.pref_menus_appbar_reply_key,
@@ -361,12 +370,12 @@ public final class SettingsFragment extends PreferenceFragmentCompat {
 			});
 		}
 
-		final Preference postAppearancePref =
-				findPreference(getString(R.string.pref_appearance_post_appearance_key));
+		final Preference postTitleColourPref =
+				findPreference(getString(R.string.pref_appearance_post_title_colour_key));
 
-		if(postAppearancePref != null) {
-			postAppearancePref.setOnPreferenceClickListener(preference -> {
-				PostAppearanceDialog.show((BaseActivity)requireActivity());
+		if(postTitleColourPref != null) {
+			postTitleColourPref.setOnPreferenceClickListener(preference -> {
+				PostTitleColourDialog.show((BaseActivity)requireActivity());
 				return true;
 			});
 		}

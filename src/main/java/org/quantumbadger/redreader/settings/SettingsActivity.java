@@ -29,6 +29,10 @@ import org.quantumbadger.redreader.common.PrefsUtility;
 
 public class SettingsActivity extends ViewsBaseActivity {
 
+	/** The settings page to open, or the list of pages if this isn't present. */
+	public static final String EXTRA_PANEL = "panel";
+	public static final String PANEL_COLOURS = "colours";
+
 	private void launchFragment(@NonNull final String panel) {
 
 		final Bundle bundle = new Bundle();
@@ -63,7 +67,8 @@ public class SettingsActivity extends ViewsBaseActivity {
 		setBaseActivityListing(R.layout.single_fragment_layout);
 
 		final Bundle bundle = new Bundle();
-		bundle.putString("panel", "root");
+		final String panel = getIntent().getStringExtra(EXTRA_PANEL);
+		bundle.putString("panel", panel == null ? "root" : panel);
 
 		getSupportFragmentManager()
 				.beginTransaction()

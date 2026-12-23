@@ -79,6 +79,12 @@
 					android:entryValues="@array/pref_menus_appbar_items_return"
 					android:defaultValue="0"/>
 
+	<ListPreference android:title="@string/prefs_category_colours"
+					android:key="@string/pref_menus_appbar_colours_key"
+					android:entries="@array/pref_menus_appbar_items"
+					android:entryValues="@array/pref_menus_appbar_items_return"
+					android:defaultValue="0"/>
+
 	<ListPreference android:title="@string/options_settings"
 					android:key="@string/pref_menus_appbar_settings_key"
 					android:entries="@array/pref_menus_appbar_items"

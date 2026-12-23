@@ -24,18 +24,18 @@ import org.quantumbadger.redreader.R
 import org.quantumbadger.redreader.common.PostTitleFonts
 import org.quantumbadger.redreader.common.PrefsUtility
 import org.quantumbadger.redreader.compose.activity.ComposeDialogFragment
-import org.quantumbadger.redreader.compose.ui.PostAppearanceScreen
+import org.quantumbadger.redreader.compose.ui.PostTitleColourScreen
 import org.quantumbadger.redreader.compose.ui.PostTitleThemeColours
 
 /**
  * Dialog for choosing the colour of the titles in post lists.
  */
-class PostAppearanceDialog : ComposeDialogFragment() {
+class PostTitleColourDialog : ComposeDialogFragment() {
 
 	companion object {
 		@JvmStatic
 		fun show(activity: AppCompatActivity) {
-			PostAppearanceDialog().show(activity.supportFragmentManager, null)
+			PostTitleColourDialog().show(activity.supportFragmentManager, null)
 		}
 	}
 
@@ -48,7 +48,7 @@ class PostAppearanceDialog : ComposeDialogFragment() {
 		val initialColour = remember { PrefsUtility.appearance_post_title_colour() }
 		val themeColours = remember { UserThemeColours(baseActivity) }
 
-		PostAppearanceScreen(
+		PostTitleColourScreen(
 			themeName = themeColours.themeName,
 			typeface = typeface,
 			initialColour = initialColour,
