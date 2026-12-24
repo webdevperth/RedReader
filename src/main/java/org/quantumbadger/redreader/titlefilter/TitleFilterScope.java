@@ -22,8 +22,11 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import org.quantumbadger.redreader.R;
+import org.quantumbadger.redreader.common.PrefsUtility;
 import org.quantumbadger.redreader.reddit.url.PostListingURL;
 import org.quantumbadger.redreader.reddit.url.RedditURLParser;
+
+import java.util.ArrayList;
 
 /**
  * A list that the title filters can be applied to, each with a switch on the Title Filter page.
@@ -40,6 +43,26 @@ public enum TitleFilterScope {
 
 	TitleFilterScope(@StringRes final int label) {
 		this.label = label;
+	}
+
+	/**
+	 * The title filters for a list in this scope, or null if none apply to it: when no switch
+	 * covers the list, the switch is off, or there are no filters.
+	 */
+	@Nullable
+	public static TitlePattern.TitleMatcher matcherFor(@Nullable final TitleFilterScope scope) {
+
+		if(scope == null || !PrefsUtility.pref_title_filter_scopes().contains(scope)) {
+			return null;
+		}
+
+		final ArrayList<String> filters = PrefsUtility.pref_title_filters();
+
+		if(filters.isEmpty()) {
+			return null;
+		}
+
+		return TitlePattern.matcher(filters);
 	}
 
 	/** The scope a post list belongs to, or null if no switch covers it. */

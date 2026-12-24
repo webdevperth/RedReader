@@ -737,19 +737,7 @@ public class PostListingFragment extends RRFragment
 	/** The title filters for this list, or null if none apply to it. */
 	@Nullable
 	private TitlePattern.TitleMatcher createTitleMatcher() {
-
-		if(mTitleFilterScope == null
-				|| !PrefsUtility.pref_title_filter_scopes().contains(mTitleFilterScope)) {
-			return null;
-		}
-
-		final ArrayList<String> filters = PrefsUtility.pref_title_filters();
-
-		if(filters.isEmpty()) {
-			return null;
-		}
-
-		return TitlePattern.matcher(filters);
+		return TitleFilterScope.matcherFor(mTitleFilterScope);
 	}
 
 	/**
